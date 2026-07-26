@@ -1,4 +1,10 @@
 .DS_Store
+node_modules/
+*.log
+.env
+test-results/
+.vscode/
+.idea/
 
 # generated OpenAPI doc (regenerate with `npm run export:openapi` in server/)
 /swagger/

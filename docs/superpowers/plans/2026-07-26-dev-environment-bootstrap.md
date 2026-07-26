@@ -1042,7 +1042,7 @@ No commit — this task changes no tracked files.
 - Create: `client/src/i18n/routing.ts`
 - Create: `client/src/i18n/navigation.ts`
 - Create: `client/src/i18n/request.ts`
-- Create: `client/middleware.ts`
+- Create: `client/proxy.ts`
 - Create: `client/messages/en.json`
 - Create: `client/messages/uk.json`
 - Modify: `client/next.config.ts`
@@ -1172,10 +1172,10 @@ No commit — this task changes no tracked files.
   export default withNextIntl(nextConfig);
   ```
 
-- [ ] **Step 9: Create `client/middleware.ts`**
+- [ ] **Step 9: Create `client/proxy.ts`**
   ```ts
   // Must live at the client root, not client/src/ — Next.js requires
-  // middleware.ts beside the top-level route directory, and app/ lives at
+  // proxy.ts beside the top-level route directory, and app/ lives at
   // client/app (not client/src/app).
   import createMiddleware from 'next-intl/middleware';
   import { routing } from '@/i18n/routing';
@@ -1254,7 +1254,7 @@ No commit — this task changes no tracked files.
 
 - [ ] **Step 13: Commit**
   ```bash
-  git add client/src/i18n client/middleware.ts client/messages client/next.config.ts client/tsconfig.json client/package.json client/package-lock.json "client/app/[locale]"
+  git add client/src/i18n client/proxy.ts client/messages client/next.config.ts client/tsconfig.json client/package.json client/package-lock.json "client/app/[locale]"
   git status
   git commit -m "Add next-intl i18n (en, uk) and move app router under [locale]"
   ```
@@ -1716,9 +1716,6 @@ No commit — this task changes no tracked files.
     ...nextVitals,
     ...nextTs,
     {
-      plugins: {
-        "jsx-a11y": jsxA11y,
-      },
       rules: {
         ...jsxA11y.configs.recommended.rules,
       },
@@ -1735,6 +1732,10 @@ No commit — this task changes no tracked files.
 
   export default eslintConfig;
   ```
+
+  Note: no `plugins: { "jsx-a11y": jsxA11y }` block — `eslint-config-next` already
+  registers the `jsx-a11y` plugin internally, and re-declaring it here conflicts
+  with that registration.
 
 - [ ] **Step 3: Show `client/package.json`'s `devDependencies` with the new entry** (rest of file unchanged from Task 8):
   ```json
