@@ -5,6 +5,6 @@ node_modules/
 test-results/
 .vscode/
 .idea/
-
+.claude/worktrees
 # generated OpenAPI doc (regenerate with `npm run export:openapi` in server/)
 /swagger/
