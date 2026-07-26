@@ -4,7 +4,8 @@ import { PrismaService } from './prisma.service';
 
 describe('PrismaModule', () => {
   beforeAll(() => {
-    process.env.DATABASE_URL = 'postgresql://postgres:postgres@localhost:5432/globalcloud_dev';
+    process.env.DATABASE_URL =
+      'postgresql://postgres:postgres@localhost:5432/globalcloud_dev';
   });
 
   it('resolves PrismaService through NestJS DI', async () => {
