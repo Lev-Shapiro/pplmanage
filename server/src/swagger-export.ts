@@ -6,7 +6,6 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 
 async function exportSwagger() {
-
   const app = await NestFactory.create(AppModule, { logger: false });
 
   const config = new DocumentBuilder()
