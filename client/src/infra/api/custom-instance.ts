@@ -46,8 +46,6 @@ export const customInstance = async <T>(
     throw error;
   }
 
-  // Orval's generated response types assume the mutator resolves
-  // { data, status, headers } — matching that shape keeps the generated
-  // hook types (e.g. itemsControllerFindAllResponse200) accurate.
+  // Orval's generated hook types assume this { data, status, headers } shape.
   return { data, status: response.status, headers: response.headers } as T;
 };
