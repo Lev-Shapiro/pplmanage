@@ -12,6 +12,7 @@ import {
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiOkResponse,
+  ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
 import { CreateItemDto } from './dto/create-item.dto';
@@ -30,6 +31,7 @@ export class ItemsController {
   }
 
   @Get(':id')
+  @ApiParam({ name: 'id', type: String })
   @ApiOkResponse({ type: ItemDto })
   findOne(@Param('id') id: string) {
     return this.itemsService.findOne(id);
@@ -42,6 +44,7 @@ export class ItemsController {
   }
 
   @Delete(':id')
+  @ApiParam({ name: 'id', type: String })
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiNoContentResponse()
   remove(@Param('id') id: string) {
