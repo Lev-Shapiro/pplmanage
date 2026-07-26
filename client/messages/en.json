@@ -1,0 +1,8 @@
+{
+  "Items": {
+    "title": "Items",
+    "namePlaceholder": "Item name",
+    "addButton": "Add item",
+    "empty": "No items yet. Add the first one above."
+  }
+}
