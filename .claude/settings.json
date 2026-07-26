@@ -1,0 +1,68 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(!build-env.mjs)",
+      "Edit(!build-env.mjs)",
+      "Write(!build-env.mjs)",
+      "Bash(!cat build-env.mjs)",
+      "Bash(!vi build-env.mjs)",
+      "Bash(!nano build-env.mjs)",
+      "Bash(!code build-env.mjs)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/start-dev-stack.sh",
+            "async": true,
+            "statusMessage": "Starting dev Docker stack"
+          },
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/provision-worktree.sh",
+            "async": true,
+            "statusMessage": "Provisioning worktree node_modules"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/block-config-access.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/pre-push-checks.sh"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/regen-client-on-api-change.sh",
+            "async": true,
+            "statusMessage": "Regenerating Orval client + restarting client"
+          }
+        ]
+      }
+    ],
+  }
+}
+
