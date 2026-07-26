@@ -9,6 +9,7 @@ import {
   Post,
 } from '@nestjs/common';
 import {
+  ApiBody,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiOkResponse,
@@ -38,6 +39,7 @@ export class ItemsController {
   }
 
   @Post()
+  @ApiBody({ type: CreateItemDto })
   @ApiCreatedResponse({ type: ItemDto })
   create(@Body() dto: CreateItemDto) {
     return this.itemsService.create(dto);
