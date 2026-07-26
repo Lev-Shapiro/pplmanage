@@ -1,1 +1,4 @@
 .DS_Store
+
+# generated OpenAPI doc (regenerate with `npm run export:openapi` in server/)
+/swagger/
