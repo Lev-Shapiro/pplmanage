@@ -2,7 +2,7 @@
 # PostToolUse (Write|Edit): when a server route (*.controller.ts) or a DTO
 # changes, propagate the new API shape to the client:
 #   1. re-export the OpenAPI spec from current server source (Orval's input —
-#      the running api-dev uses `nest start` with no watch, so the static
+#      the running server uses `nest start` with no watch, so the static
 #      /swagger/swagger.json is stale until we re-export it)
 #   2. regenerate the Orval client from the fresh spec
 #   3. rm -rf .next so Next fully rebuilds with the new bindings
@@ -29,8 +29,8 @@ print(inp.get('file_path', '') or inp.get('path', ''))
 echo "$FILE_PATH" | grep -qE 'server/src/.*(\.controller\.ts|\.dto\.ts|/dto/.*\.ts)$' || exit 0
 
 # Nothing to do if the dev stack isn't running.
-docker ps --format '{{.Names}}' 2>/dev/null | grep -q 'client-dev' || exit 0
-docker ps --format '{{.Names}}' 2>/dev/null | grep -q 'api-dev' || exit 0
+docker ps --format '{{.Names}}' 2>/dev/null | grep -q 'client' || exit 0
+docker ps --format '{{.Names}}' 2>/dev/null | grep -q 'server' || exit 0
 
 # Debounce: coalesce a burst of edits — whoever writes the last stamp wins.
 MARKER="${TMPDIR:-/tmp}/dopus-orval-regen.stamp"
@@ -39,7 +39,7 @@ echo "$STAMP" > "$MARKER"
 sleep 3
 [ "$(cat "$MARKER" 2>/dev/null)" = "$STAMP" ] || exit 0
 
-docker compose exec -T api-dev npm run export:openapi >/dev/null 2>&1 || true
-docker compose exec -T client-dev npm run generate:api >/dev/null 2>&1 || true
-docker compose exec -T client-dev rm -rf .next >/dev/null 2>&1 || true
-docker compose restart client-dev >/dev/null 2>&1 || true
+docker compose exec -T server npm run export:openapi >/dev/null 2>&1 || true
+docker compose exec -T client npm run generate:api >/dev/null 2>&1 || true
+docker compose exec -T client rm -rf .next >/dev/null 2>&1 || true
+docker compose restart client >/dev/null 2>&1 || true
