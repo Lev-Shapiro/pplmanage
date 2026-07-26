@@ -1,0 +1,50 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+} from '@nestjs/common';
+import {
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { CreateItemDto } from './dto/create-item.dto';
+import { ItemDto } from './dto/item.dto';
+import { ItemsService } from './items.service';
+
+@ApiTags('items')
+@Controller('items')
+export class ItemsController {
+  constructor(private readonly itemsService: ItemsService) {}
+
+  @Get()
+  @ApiOkResponse({ type: ItemDto, isArray: true })
+  findAll() {
+    return this.itemsService.findAll();
+  }
+
+  @Get(':id')
+  @ApiOkResponse({ type: ItemDto })
+  findOne(@Param('id') id: string) {
+    return this.itemsService.findOne(id);
+  }
+
+  @Post()
+  @ApiCreatedResponse({ type: ItemDto })
+  create(@Body() dto: CreateItemDto) {
+    return this.itemsService.create(dto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
+  remove(@Param('id') id: string) {
+    return this.itemsService.remove(id);
+  }
+}
