@@ -3,10 +3,12 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { useItemsControllerCreate, useItemsControllerFindAll } from '@/api/items/items';
+import { useIsHydrated } from '@/shared/use-is-hydrated';
 
 export default function ItemsPage() {
   const t = useTranslations('Items');
   const [name, setName] = useState('');
+  const isHydrated = useIsHydrated();
 
   const itemsQuery = useItemsControllerFindAll();
   const createItem = useItemsControllerCreate({
@@ -27,8 +29,8 @@ export default function ItemsPage() {
   }
 
   return (
-    <main className="flex flex-1 flex-col items-center gap-6 bg-zinc-50 px-16 py-32 dark:bg-black">
-      <h1 className="text-3xl font-semibold text-black dark:text-zinc-50">{t('title')}</h1>
+    <div className="flex flex-1 flex-col items-center gap-6 bg-canvas px-16 py-32">
+      <h1 className="text-3xl font-semibold text-ink">{t('title')}</h1>
 
       <form onSubmit={handleSubmit} className="flex gap-2">
         <label htmlFor="item-name" className="sr-only">
@@ -39,27 +41,26 @@ export default function ItemsPage() {
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder={t('namePlaceholder')}
-          className="rounded border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-black dark:text-zinc-50"
+          className="rounded-card border border-border bg-field px-3 py-2 text-ink"
         />
         <button
           type="submit"
-          className="rounded bg-foreground px-4 py-2 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc]"
+          // disabled pre-hydration: a native submit here reloads the page and discards the typed name
+          disabled={!isHydrated}
+          className="rounded-card bg-primary px-4 py-2 font-semibold text-ink transition-colors hover:opacity-90 disabled:pointer-events-none disabled:opacity-50"
         >
           {t('addButton')}
         </button>
       </form>
 
       <ul className="flex w-full max-w-md flex-col gap-2">
-        {items.length === 0 && <li className="text-zinc-600 dark:text-zinc-400">{t('empty')}</li>}
+        {items.length === 0 && <li className="text-muted">{t('empty')}</li>}
         {items.map((item) => (
-          <li
-            key={item.id}
-            className="rounded border border-zinc-200 px-3 py-2 dark:border-zinc-800 dark:text-zinc-50"
-          >
+          <li key={item.id} className="rounded-card border border-border bg-surface px-3 py-2 text-ink">
             {item.name}
           </li>
         ))}
       </ul>
-    </main>
+    </div>
   );
 }

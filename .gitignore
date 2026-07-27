@@ -8,3 +8,4 @@ test-results/
 .claude/worktrees
 # generated OpenAPI doc (regenerate with `npm run export:openapi` in server/)
 /swagger/
+.claude/qa-verifier

@@ -1,0 +1,121 @@
+'use client';
+
+import { useState } from 'react';
+import { ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { Link, usePathname } from '@/i18n/navigation';
+import { Button } from '@/components/ui/button';
+import { Popover } from '@/components/ui/popover';
+import { cn } from '@/shared/cn';
+import { useIsHydrated } from '@/shared/use-is-hydrated';
+import { NAV_ITEMS, PEOPLE_SUBMENU_ITEMS, type NavItem } from './nav-items';
+import { SidebarSearch } from './sidebar-search';
+import { useSidebarCollapsed } from './use-sidebar-collapsed';
+
+export interface SidebarNavProps {
+  className?: string;
+}
+
+export function SidebarNav({ className }: SidebarNavProps) {
+  const t = useTranslations('Nav');
+  const tSidebar = useTranslations('Sidebar');
+  const pathname = usePathname();
+  const isHydrated = useIsHydrated();
+  const [isCollapsed, setIsCollapsed] = useSidebarCollapsed();
+  const [isPeopleOpen, setIsPeopleOpen] = useState(false);
+
+  return (
+    <nav
+      data-testid="sidebar-nav-desktop"
+      className={cn(
+        'sticky top-[51px] hidden h-[calc(100vh-51px)] shrink-0 flex-col gap-1 overflow-y-auto border-r border-border bg-surface px-3 py-4 lg:flex',
+        isCollapsed ? 'w-[56px] items-center' : 'w-[220px]',
+        className,
+      )}
+    >
+      {!isCollapsed && <SidebarSearch />}
+
+      <div className="mt-1 flex flex-1 flex-col gap-1">
+        {NAV_ITEMS.map((item) => {
+          const isActive = pathname === item.href;
+          const label = t(item.labelKey);
+
+          if (item.labelKey === 'people') {
+            return (
+              <div key={item.href} className="flex items-center gap-1">
+                <SidebarNavLink item={item} label={label} isActive={isActive} isCollapsed={isCollapsed} className="flex-1" />
+                {!isCollapsed && (
+                  <Popover
+                    open={isPeopleOpen}
+                    onOpenChange={setIsPeopleOpen}
+                    trigger={
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        icon={ChevronRight}
+                        aria-label={tSidebar('peopleSubmenuToggle')}
+                        onClick={() => setIsPeopleOpen((value) => !value)}
+                        disabled={!isHydrated}
+                      />
+                    }
+                  >
+                    {PEOPLE_SUBMENU_ITEMS.map((subItem) => (
+                      <Link
+                        key={subItem.href}
+                        href={subItem.href}
+                        prefetch={false}
+                        onClick={() => setIsPeopleOpen(false)}
+                        className="block px-3 py-2 text-sm font-medium text-ink hover:bg-canvas"
+                      >
+                        {t(subItem.labelKey)}
+                      </Link>
+                    ))}
+                  </Popover>
+                )}
+              </div>
+            );
+          }
+
+          return <SidebarNavLink key={item.href} item={item} label={label} isActive={isActive} isCollapsed={isCollapsed} />;
+        })}
+      </div>
+
+      <Button
+        variant="ghost"
+        size="icon"
+        icon={isCollapsed ? PanelLeftOpen : PanelLeftClose}
+        aria-label={isCollapsed ? tSidebar('expandSidebar') : tSidebar('collapseSidebar')}
+        onClick={() => setIsCollapsed(!isCollapsed)}
+        disabled={!isHydrated}
+      />
+    </nav>
+  );
+}
+
+interface SidebarNavLinkProps {
+  item: NavItem;
+  label: string;
+  isActive: boolean;
+  isCollapsed: boolean;
+  className?: string;
+}
+
+function SidebarNavLink({ item, label, isActive, isCollapsed, className }: SidebarNavLinkProps) {
+  const Icon = item.icon;
+
+  return (
+    <Link
+      href={item.href}
+      prefetch={false}
+      className={cn(
+        'flex items-center gap-[10px] rounded-[4px] px-2 py-1.5 text-sm hover:bg-canvas',
+        isActive ? 'bg-canvas font-bold text-ink' : 'font-medium text-muted',
+        isCollapsed && 'justify-center px-0',
+        className,
+      )}
+    >
+      <Icon size={14} aria-hidden="true" className={cn(isActive && 'text-primary')} />
+      <span className={cn(isCollapsed && 'sr-only')}>{label}</span>
+    </Link>
+  );
+}

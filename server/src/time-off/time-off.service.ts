@@ -1,0 +1,114 @@
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { toEmployeeDto } from '../employees/employee.mapper';
+import { CurrentEmployeeService } from '../me/current-employee.service';
+import { PrismaService } from '../shared/database/prisma.service';
+import { CreateLeaveRequestDto } from './dto/create-leave-request.dto';
+import { LeaveBalanceDto } from './dto/leave-balance.dto';
+import { LeaveRequestDto } from './dto/leave-request.dto';
+import { WhosOutEntryDto } from './dto/whos-out-entry.dto';
+import { toLeaveTypeDto } from './leave-type.mapper';
+
+@Injectable()
+export class TimeOffService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly currentEmployeeService: CurrentEmployeeService,
+  ) {}
+
+  async whosOut(date?: string): Promise<WhosOutEntryDto[]> {
+    const target = date ? this.toUtcDate(date) : this.todayUtc();
+
+    const requests = await this.prisma.leaveRequest.findMany({
+      where: {
+        status: 'APPROVED',
+        startDate: { lte: target },
+        endDate: { gte: target },
+      },
+      include: { employee: true, leaveType: true },
+    });
+
+    return requests.map((request) => ({
+      employee: toEmployeeDto(request.employee),
+      leaveType: toLeaveTypeDto(request.leaveType),
+    }));
+  }
+
+  async balances(): Promise<LeaveBalanceDto[]> {
+    const employee = await this.currentEmployeeService.findCurrentOrThrow();
+    const leaveTypes = await this.prisma.leaveType.findMany({
+      orderBy: { sortOrder: 'asc' },
+    });
+    const balances = await this.prisma.leaveBalance.findMany({
+      where: { employeeId: employee.id },
+    });
+
+    return leaveTypes.map((leaveType) => {
+      const balance = balances.find(
+        (entry) => entry.leaveTypeId === leaveType.id,
+      );
+      return {
+        leaveType: toLeaveTypeDto(leaveType),
+        availableDays: balance ? Number(balance.availableDays) : 0,
+        usedDays: balance ? Number(balance.usedDays) : 0,
+      };
+    });
+  }
+
+  async createRequest(dto: CreateLeaveRequestDto): Promise<LeaveRequestDto> {
+    const startDate = this.toUtcDate(dto.startDate);
+    const endDate = this.toUtcDate(dto.endDate);
+    if (endDate.getTime() < startDate.getTime()) {
+      throw new BadRequestException(
+        'endDate must not be earlier than startDate',
+      );
+    }
+
+    const leaveType = await this.prisma.leaveType.findUnique({
+      where: { id: dto.leaveTypeId },
+    });
+    if (!leaveType) {
+      throw new NotFoundException(`Leave type ${dto.leaveTypeId} not found`);
+    }
+
+    const employee = await this.currentEmployeeService.findCurrentOrThrow();
+    const request = await this.prisma.leaveRequest.create({
+      data: {
+        employeeId: employee.id,
+        leaveTypeId: leaveType.id,
+        startDate,
+        endDate,
+        comment: dto.comment ?? null,
+      },
+    });
+
+    return {
+      id: request.id,
+      leaveType: toLeaveTypeDto(leaveType),
+      startDate: this.formatUtcDate(request.startDate),
+      endDate: this.formatUtcDate(request.endDate),
+      status: request.status,
+    };
+  }
+
+  private toUtcDate(value: string): Date {
+    return new Date(`${value.slice(0, 10)}T00:00:00.000Z`);
+  }
+
+  private todayUtc(): Date {
+    const now = new Date();
+    return new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+    );
+  }
+
+  private formatUtcDate(date: Date): string {
+    const year = date.getUTCFullYear();
+    const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(date.getUTCDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+}
