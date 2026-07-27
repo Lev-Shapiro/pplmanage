@@ -13,6 +13,8 @@ import {
 } from './dto/directory-query.dto';
 import { DirectoryResultDto } from './dto/directory-result.dto';
 import { FilterOptionsDto } from './dto/filter-options.dto';
+import { TeamCardDto } from './dto/team-card.dto';
+import { TeamsQueryDto } from './dto/teams-query.dto';
 import {
   EMPLOYEE_STATUS_BY_LABEL,
   EMPLOYEE_STATUS_LABELS,
@@ -21,7 +23,7 @@ import {
   WORK_TYPE_BY_LABEL,
   WORK_TYPE_LABELS,
 } from './people-enum-labels';
-import { toDirectoryItemDto } from './people.mapper';
+import { toDirectoryItemDto, toTeamCardDto } from './people.mapper';
 
 const PER_PAGE = 24;
 const EMPTY_VALUE = 'empty';
@@ -145,6 +147,10 @@ function buildWhere(query: DirectoryQueryDto): Prisma.EmployeeWhereInput {
   return where;
 }
 
+function compareTeamNameAscending(a: { name: string }, b: { name: string }) {
+  return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+}
+
 function buildOrderBy(
   sort: SortField,
   direction: SortDirection,
@@ -244,5 +250,42 @@ export class PeopleService {
       managers: [...new Set(managers.map((manager) => manager.fullName))],
       teams: teams.map((team) => team.name),
     };
+  }
+
+  async teams(query: TeamsQueryDto): Promise<TeamCardDto[]> {
+    const where: Prisma.TeamWhereInput = query.search
+      ? { name: { contains: query.search, mode: 'insensitive' } }
+      : {};
+
+    const rows = await this.prisma.team.findMany({
+      where,
+      orderBy: { name: 'asc' },
+      include: {
+        lead: {
+          select: {
+            id: true,
+            fullName: true,
+            position: { select: { name: true } },
+          },
+        },
+        members: {
+          orderBy: { employee: { fullName: 'asc' } },
+          include: {
+            employee: {
+              select: {
+                id: true,
+                fullName: true,
+                position: { select: { name: true } },
+                avatarUrl: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    const sorted = [...rows].sort(compareTeamNameAscending);
+
+    return sorted.map(toTeamCardDto);
   }
 }

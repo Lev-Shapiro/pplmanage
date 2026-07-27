@@ -7,6 +7,8 @@ import {
 } from './dto/directory-query.dto';
 import { DirectoryResultDto } from './dto/directory-result.dto';
 import { FilterOptionsDto } from './dto/filter-options.dto';
+import { TeamCardDto } from './dto/team-card.dto';
+import { TeamsQueryDto } from './dto/teams-query.dto';
 import { PeopleService } from './people.service';
 
 @ApiTags('people')
@@ -67,5 +69,12 @@ export class PeopleController {
   @ApiOkResponse({ type: FilterOptionsDto })
   filterOptions() {
     return this.peopleService.filterOptions();
+  }
+
+  @Get('teams')
+  @ApiQuery({ name: 'search', type: String, required: false })
+  @ApiOkResponse({ type: TeamCardDto, isArray: true })
+  teams(@Query() query: TeamsQueryDto) {
+    return this.peopleService.teams(query);
   }
 }

@@ -1,4 +1,5 @@
 import { DirectoryItemDto } from './dto/directory-item.dto';
+import { TeamCardDto } from './dto/team-card.dto';
 
 interface DirectoryEmployeeRow {
   id: string;
@@ -27,5 +28,44 @@ export function toDirectoryItemDto(
     startsOn: employee.hireDate.toISOString().slice(0, 10),
     email: employee.email,
     avatarUrl: employee.avatarUrl,
+  };
+}
+
+interface TeamRow {
+  id: string;
+  name: string;
+  lead: {
+    id: string;
+    fullName: string;
+    position: { name: string } | null;
+  } | null;
+  members: {
+    employee: {
+      id: string;
+      fullName: string;
+      position: { name: string } | null;
+      avatarUrl: string | null;
+    };
+  }[];
+}
+
+export function toTeamCardDto(team: TeamRow): TeamCardDto {
+  return {
+    id: team.id,
+    name: team.name,
+    lead: team.lead
+      ? {
+          id: team.lead.id,
+          fullName: team.lead.fullName,
+          position: team.lead.position?.name ?? null,
+        }
+      : null,
+    memberCount: team.members.length,
+    members: team.members.map(({ employee }) => ({
+      id: employee.id,
+      fullName: employee.fullName,
+      position: employee.position?.name ?? null,
+      avatarUrl: employee.avatarUrl,
+    })),
   };
 }

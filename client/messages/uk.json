@@ -120,5 +120,14 @@
     "emailButtonLabel": "Написати {name}",
     "previousPage": "Попередня сторінка",
     "nextPage": "Наступна сторінка"
+  },
+  "Teams": {
+    "searchLabel": "Пошук команд",
+    "searchPlaceholder": "Пошук...",
+    "teamLead": "Керівник команди",
+    "assignTeamLead": "Призначити керівника команди",
+    "memberCount": "{count, plural, one {# учасник} few {# учасника} many {# учасників} other {# учасників}}",
+    "teamMembersLabel": "Учасники команди",
+    "moreMembers": "+{count}"
   }
 }

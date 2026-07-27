@@ -120,5 +120,14 @@
     "emailButtonLabel": "Email {name}",
     "previousPage": "Previous page",
     "nextPage": "Next page"
+  },
+  "Teams": {
+    "searchLabel": "Search teams",
+    "searchPlaceholder": "Search...",
+    "teamLead": "Team lead",
+    "assignTeamLead": "Assign team lead",
+    "memberCount": "{count, plural, one {# member} other {# members}}",
+    "teamMembersLabel": "Team members",
+    "moreMembers": "+{count}"
   }
 }

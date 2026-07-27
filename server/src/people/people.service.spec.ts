@@ -65,6 +65,57 @@ function toPrismaRow(employee: RawEmployee, byId: Map<string, RawEmployee>) {
   };
 }
 
+interface RawTeam {
+  id: string;
+  name: string;
+  leadId: string;
+  memberCount: number;
+  memberIds: string[];
+}
+
+function loadRawTeams(): RawTeam[] {
+  const filePath = resolve(
+    __dirname,
+    '../../prisma/seed-data/peopleforce-people.json',
+  );
+  const source = JSON.parse(readFileSync(filePath, 'utf-8')) as {
+    teams: [string, string, string, number, string[]][];
+  };
+  return source.teams.map(([id, name, leadId, memberCount, memberIds]) => ({
+    id,
+    name,
+    leadId,
+    memberCount,
+    memberIds,
+  }));
+}
+
+function toPrismaTeamRow(team: RawTeam, byId: Map<string, RawEmployee>) {
+  const lead = team.leadId ? byId.get(team.leadId) : undefined;
+  return {
+    id: team.id,
+    name: team.name,
+    lead: lead
+      ? {
+          id: lead.id,
+          fullName: lead.fullName,
+          position: { name: lead.position },
+        }
+      : null,
+    members: team.memberIds.map((memberId) => {
+      const employee = byId.get(memberId)!;
+      return {
+        employee: {
+          id: employee.id,
+          fullName: employee.fullName,
+          position: { name: employee.position },
+          avatarUrl: null,
+        },
+      };
+    }),
+  };
+}
+
 describe('PeopleService', () => {
   let service: PeopleService;
   let prisma: {
@@ -316,6 +367,105 @@ describe('PeopleService', () => {
           where: { reports: { some: {} } },
           orderBy: { fullName: 'asc' },
         }),
+      );
+    });
+  });
+
+  describe('teams', () => {
+    let rawTeams: RawTeam[];
+    let sortedTeams: RawTeam[];
+
+    beforeEach(() => {
+      rawTeams = loadRawTeams();
+      sortedTeams = [...rawTeams].sort((a, b) => a.name.localeCompare(b.name));
+    });
+
+    it('returns all 33 teams ordered by name ascending, "[Ext] Biobanking" first and "[Int] XCritical CRM" last', async () => {
+      prisma.team.findMany.mockResolvedValue(
+        sortedTeams.map((team) => toPrismaTeamRow(team, byId)),
+      );
+
+      const result = await service.teams({});
+
+      expect(prisma.team.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ orderBy: { name: 'asc' } }),
+      );
+      expect(result).toHaveLength(33);
+      expect(result[0].name).toBe('[Ext] Biobanking');
+      expect(result[32].name).toBe('[Int] XCritical CRM');
+    });
+
+    it('exposes id, name, lead (id, fullName, position), memberCount and members (id, fullName, position, avatarUrl) for "[Ext] Biobanking"', async () => {
+      const biobanking = rawTeams.find(
+        (team) => team.name === '[Ext] Biobanking',
+      )!;
+      const lead = byId.get(biobanking.leadId)!;
+      const members = biobanking.memberIds.map((id) => byId.get(id)!);
+      prisma.team.findMany.mockResolvedValue([
+        toPrismaTeamRow(biobanking, byId),
+      ]);
+
+      const result = await service.teams({});
+
+      expect(result[0]).toEqual({
+        id: biobanking.id,
+        name: biobanking.name,
+        lead: { id: lead.id, fullName: lead.fullName, position: lead.position },
+        memberCount: 2,
+        members: members.map((member) => ({
+          id: member.id,
+          fullName: member.fullName,
+          position: member.position,
+          avatarUrl: null,
+        })),
+      });
+    });
+
+    it('returns lead: null, not a throw, for teams with no lead in the source data', async () => {
+      const leadlessNames = [
+        '[Ext] [INFUSE] Websites',
+        '[Int] FX Landings',
+        '[Int] MetaDialog',
+      ];
+      const leadlessTeams = rawTeams.filter((team) =>
+        leadlessNames.includes(team.name),
+      );
+      expect(leadlessTeams).toHaveLength(3);
+      prisma.team.findMany.mockResolvedValue(
+        leadlessTeams.map((team) => toPrismaTeamRow(team, byId)),
+      );
+
+      const result = await service.teams({});
+
+      expect(result).toHaveLength(3);
+      for (const team of result) {
+        expect(team.lead).toBeNull();
+      }
+    });
+
+    it('returns memberCount 0 and an empty members array for "[Ext] [CRYSTALISED] - Domenech AI"', async () => {
+      const domenech = rawTeams.find(
+        (team) => team.name === '[Ext] [CRYSTALISED] - Domenech AI',
+      )!;
+      prisma.team.findMany.mockResolvedValue([toPrismaTeamRow(domenech, byId)]);
+
+      const result = await service.teams({});
+
+      expect(result[0].memberCount).toBe(0);
+      expect(result[0].members).toEqual([]);
+    });
+
+    it('returns all 22 members for "[Ext] Y TREE", not a truncated 6', async () => {
+      const yTree = rawTeams.find((team) => team.name === '[Ext] Y TREE')!;
+      expect(yTree.memberIds).toHaveLength(22);
+      prisma.team.findMany.mockResolvedValue([toPrismaTeamRow(yTree, byId)]);
+
+      const result = await service.teams({});
+
+      expect(result[0].memberCount).toBe(22);
+      expect(result[0].members).toHaveLength(22);
+      expect(result[0].members.map((member) => member.id)).toEqual(
+        yTree.memberIds,
       );
     });
   });
