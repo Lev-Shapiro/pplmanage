@@ -24,6 +24,12 @@ builds: `/worktree <name>` (or `make worktree NEW=<name>`). Tear down with `make
 worktree-rm NAME=<name>`; reap stale ones with `make worktree-prune`. See the `worktree`
 skill for the full workflow.
 
+Each checkout (main or worktree) runs its own isolated app stack: `make app-up` builds
+the server and client as **production images from that checkout's source** (own compose
+project `gc-<name>`, own postgres, ports client `3100+slot` / api `4300+slot`) — no watch
+mode, near-zero idle CPU, so many worktrees run side by side. After code changes run
+`make app-restart` (no hot reload); `make app-e2e` runs Playwright against that stack.
+
 # Hard rules
 1. Author files with the editor/Write tool, never a shell heredoc (cat <<EOF, echo >).
 2. Never put a heredoc or any multi-line shell inside a parallel tool-call batch; if unavoidable, issue it as a single solo call.

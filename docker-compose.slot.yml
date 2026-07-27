@@ -1,0 +1,85 @@
+# Per-worktree production stack ("slot"). Run only through `make app-up` /
+# `.claude/scripts/app.sh`, which sets the project name (gc-<checkout>) and the
+# CLIENT_PORT / API_PORT host ports, so every worktree gets its own containers,
+# images, volumes and database. Apps run as production builds (nest build /
+# next build) — no watchers, no bind mounts, near-zero idle CPU.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: globalcloud
+    volumes:
+      - slot_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d globalcloud"]
+      interval: 5s
+      timeout: 5s
+      retries: 8
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    init: true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/globalcloud
+      PORT: "4242"
+      NODE_ENV: production
+    ports:
+      - "${API_PORT:?run via make app-up}:4242"
+    # /items proves migrate deploy + seed finished and the DB answers.
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "require('http').get('http://127.0.0.1:4242/items',(r)=>{r.resume();r.on('end',()=>process.exit(r.statusCode>=200&&r.statusCode<400?0:1));}).on('error',()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      args:
+        # Baked into the browser bundle at build time; must be the published
+        # host port because the browser runs outside the compose network.
+        NEXT_PUBLIC_API_URL: http://localhost:${API_PORT:?run via make app-up}
+    init: true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+    ports:
+      - "${CLIENT_PORT:?run via make app-up}:3000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "require('http').get('http://127.0.0.1:3000/',(r)=>{r.resume();r.on('end',()=>process.exit(r.statusCode<500?0:1));}).on('error',()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      server:
+        condition: service_healthy
+
+volumes:
+  slot_pg_data:

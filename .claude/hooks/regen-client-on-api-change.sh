@@ -15,6 +15,10 @@ set -u
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$REPO_ROOT" || exit 0
 
+# Only the main checkout runs the hot dev stack this hook restarts; worktree
+# slots are production builds refreshed via `make app-restart` instead.
+[ "$(git rev-parse --git-dir 2>/dev/null)" = "$(git rev-parse --git-common-dir 2>/dev/null)" ] || exit 0
+
 FILE_PATH=$(cat | python3 -c "
 import json, sys
 try:

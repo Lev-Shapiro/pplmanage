@@ -6,6 +6,8 @@ test-results/
 .vscode/
 .idea/
 .claude/worktrees
+.claude/slot
+.claude/launch.json
 # generated OpenAPI doc (regenerate with `npm run export:openapi` in server/)
 /swagger/
 .claude/qa-verifier
