@@ -13,3 +13,98 @@ model Item {
   name      String
   createdAt DateTime @default(now())
 }
+
+enum BalanceDisplay {
+  AVAILABLE
+  USED
+}
+
+enum LeaveRequestStatus {
+  PENDING
+  APPROVED
+  DECLINED
+}
+
+model Employee {
+  id            String          @id @default(uuid())
+  fullName      String
+  jobTitle      String
+  avatarUrl     String?
+  hireDate      DateTime        @db.Date
+  isCurrentUser Boolean         @default(false)
+  createdAt     DateTime        @default(now())
+  posts         Post[]
+  reactions     PostReaction[]
+  balances      LeaveBalance[]
+  leaveRequests LeaveRequest[]
+}
+
+model LeaveType {
+  id            String         @id @default(uuid())
+  slug          String         @unique
+  name          String
+  icon          String
+  color         String
+  display       BalanceDisplay
+  sortOrder     Int
+  balances      LeaveBalance[]
+  leaveRequests LeaveRequest[]
+}
+
+model LeaveBalance {
+  id            String    @id @default(uuid())
+  employeeId    String
+  leaveTypeId   String
+  availableDays Decimal   @default(0) @db.Decimal(6, 2)
+  usedDays      Decimal   @default(0) @db.Decimal(6, 2)
+  employee      Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType     LeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, leaveTypeId])
+}
+
+model LeaveRequest {
+  id          String             @id @default(uuid())
+  employeeId  String
+  leaveTypeId String
+  startDate   DateTime           @db.Date
+  endDate     DateTime           @db.Date
+  comment     String?
+  status      LeaveRequestStatus @default(PENDING)
+  createdAt   DateTime           @default(now())
+  employee    Employee           @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType   LeaveType          @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
+
+  @@index([status, startDate, endDate])
+}
+
+model Post {
+  id          String         @id @default(uuid())
+  authorId    String
+  title       String
+  bodyHtml    String
+  publishedAt DateTime       @default(now())
+  author      Employee       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  reactions   PostReaction[]
+
+  @@index([publishedAt])
+}
+
+model PostReaction {
+  id         String   @id @default(uuid())
+  postId     String
+  employeeId String
+  emoji      String
+  createdAt  DateTime @default(now())
+  post       Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, employeeId, emoji])
+}
+
+model CompanyLink {
+  id        String @id @default(uuid())
+  label     String
+  url       String
+  sortOrder Int
+}

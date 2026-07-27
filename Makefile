@@ -6,6 +6,7 @@ bootstrap:
 	$(COMPOSE) --profile dev up -d --wait postgres
 	cd server && npx prisma generate
 	cd server && npx prisma migrate deploy
+	cd server && npm run db:seed
 	cd server && npm run export:openapi
 	cd client && npm run generate:api
 
