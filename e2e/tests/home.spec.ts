@@ -29,16 +29,16 @@ test('sidebar lists all primary nav items on desktop', async ({ page }) => {
   }
 });
 
-test('who\'s out today card lists Sofia Rossi', async ({ page }) => {
+test('who\'s out today card lists Alina Uzhva', async ({ page }) => {
   const whosOutCard = page.getByTestId('whos-out-card');
   await expect(whosOutCard).toBeVisible();
-  await expect(whosOutCard.getByText('Sofia Rossi')).toBeVisible();
+  await expect(whosOutCard.getByText('Alina Uzhva')).toBeVisible();
 });
 
-test('feed shows the Learning budget reminder post by Olena Petrenko', async ({ page }) => {
+test('feed shows the Learning budget reminder post by Anna Kovaleshchenko', async ({ page }) => {
   const post = page.getByTestId('post-card').filter({ hasText: 'Learning budget reminder' });
   await expect(post).toBeVisible();
-  await expect(post.getByText('Olena Petrenko')).toBeVisible();
+  await expect(post.getByText('Anna Kovaleshchenko')).toBeVisible();
 });
 
 test('leave balance carousel shows paid leave then advances to unpaid leave', async ({ page }) => {

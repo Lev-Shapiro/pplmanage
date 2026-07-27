@@ -25,18 +25,112 @@ enum LeaveRequestStatus {
   DECLINED
 }
 
+enum WorkType {
+  BENCH
+  CAREER_BREAK
+  FREELANCE
+  FULL_TIME
+  PART_TIME
+}
+
+enum JobLevel {
+  SENIOR
+  MIDDLE
+  JUNIOR
+  LEAD
+  ENTRY
+  EXECUTIVE
+  TEAM_LEAD
+}
+
+enum EmployeeStatus {
+  EMPLOYED
+}
+
 model Employee {
-  id            String          @id @default(uuid())
-  fullName      String
-  jobTitle      String
-  avatarUrl     String?
-  hireDate      DateTime        @db.Date
-  isCurrentUser Boolean         @default(false)
-  createdAt     DateTime        @default(now())
-  posts         Post[]
-  reactions     PostReaction[]
-  balances      LeaveBalance[]
-  leaveRequests LeaveRequest[]
+  id                String         @id @default(uuid())
+  fullName          String
+  jobTitle          String
+  avatarUrl         String?
+  hireDate          DateTime       @db.Date
+  isCurrentUser     Boolean        @default(false)
+  createdAt         DateTime       @default(now())
+  positionId        String?
+  departmentId      String?
+  locationId        String?
+  divisionId        String?
+  managerId         String?
+  email             String?
+  workType          WorkType?
+  jobLevel          JobLevel?
+  status            EmployeeStatus @default(EMPLOYED)
+  posts             Post[]
+  reactions         PostReaction[]
+  balances          LeaveBalance[]
+  leaveRequests     LeaveRequest[]
+  position          Position?      @relation(fields: [positionId], references: [id])
+  department        Department?    @relation("DepartmentEmployees", fields: [departmentId], references: [id])
+  location          Location?      @relation(fields: [locationId], references: [id])
+  division          Division?      @relation(fields: [divisionId], references: [id])
+  manager           Employee?      @relation("EmployeeManager", fields: [managerId], references: [id])
+  reports           Employee[]     @relation("EmployeeManager")
+  headOfDepartments Department[]   @relation("DepartmentHead")
+  ledTeams          Team[]         @relation("TeamLead")
+  teamMemberships   TeamMember[]
+}
+
+model Position {
+  id        String     @id @default(uuid())
+  name      String     @unique
+  sortOrder Int
+  employees Employee[]
+}
+
+model Location {
+  id        String     @id @default(uuid())
+  name      String     @unique
+  sortOrder Int
+  employees Employee[]
+}
+
+model Division {
+  id        String     @id @default(uuid())
+  name      String     @unique
+  sortOrder Int
+  employees Employee[]
+}
+
+model Department {
+  id              String       @id
+  name            String
+  parentId        String?
+  headId          String?
+  headName        String?
+  directHeadcount Int          @default(0)
+  sortOrder       Int
+  parent          Department?  @relation("DepartmentHierarchy", fields: [parentId], references: [id])
+  children        Department[] @relation("DepartmentHierarchy")
+  head            Employee?    @relation("DepartmentHead", fields: [headId], references: [id])
+  employees       Employee[]   @relation("DepartmentEmployees")
+}
+
+model Team {
+  id        String       @id
+  name      String
+  leadId    String?
+  sortOrder Int
+  lead      Employee?    @relation("TeamLead", fields: [leadId], references: [id])
+  members   TeamMember[]
+}
+
+model TeamMember {
+  id         String   @id @default(uuid())
+  teamId     String
+  employeeId String
+  team       Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, employeeId])
 }
 
 model LeaveType {

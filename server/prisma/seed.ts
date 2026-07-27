@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 import { PrismaClient } from '../src/generated/prisma/client';
+import { seedPeople } from './seed-people';
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -11,10 +12,6 @@ if (!connectionString) {
 const prisma = new PrismaClient({
   adapter: new PrismaPg(new Pool({ connectionString })),
 });
-
-function utcDate(value: string): Date {
-  return new Date(`${value}T00:00:00.000Z`);
-}
 
 function todayUtc(): Date {
   const now = new Date();
@@ -30,44 +27,6 @@ function addDays(date: Date, days: number): Date {
 function daysAgo(days: number): Date {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 }
-
-const employees = [
-  {
-    fullName: 'Lev Shapiro',
-    jobTitle: 'Software Engineer',
-    avatarUrl: null,
-    hireDate: utcDate('2024-03-18'),
-    isCurrentUser: true,
-  },
-  {
-    fullName: 'Olena Petrenko',
-    jobTitle: 'Head of HR',
-    avatarUrl: null,
-    hireDate: utcDate('2021-09-06'),
-    isCurrentUser: false,
-  },
-  {
-    fullName: 'Daniel Weber',
-    jobTitle: 'Backend Engineer',
-    avatarUrl: null,
-    hireDate: utcDate('2023-07-14'),
-    isCurrentUser: false,
-  },
-  {
-    fullName: 'Sofia Rossi',
-    jobTitle: 'Project Manager',
-    avatarUrl: null,
-    hireDate: utcDate('2022-11-02'),
-    isCurrentUser: false,
-  },
-  {
-    fullName: 'Iryna Bondar',
-    jobTitle: 'QA Engineer',
-    avatarUrl: null,
-    hireDate: utcDate('2025-01-20'),
-    isCurrentUser: false,
-  },
-];
 
 const leaveTypes = [
   {
@@ -160,16 +119,20 @@ const companyLinks = [
   },
 ];
 
-async function seedEmployees() {
+async function loadHomeDashboardEmployeeIds() {
+  const fullNames = [
+    'Lev Shapiro',
+    'Alina Uzhva',
+    'Anna Kovaleshchenko',
+    'Aliona Litvinova',
+  ];
   const byName = new Map<string, string>();
 
-  for (const employee of employees) {
-    const existing = await prisma.employee.findFirst({
-      where: { fullName: employee.fullName },
+  for (const fullName of fullNames) {
+    const employee = await prisma.employee.findFirstOrThrow({
+      where: { fullName },
     });
-    const record =
-      existing ?? (await prisma.employee.create({ data: employee }));
-    byName.set(record.fullName, record.id);
+    byName.set(fullName, employee.id);
   }
 
   return byName;
@@ -218,7 +181,7 @@ async function seedLeaveRequest(
   employeeIds: Map<string, string>,
   leaveTypeIds: Map<string, string>,
 ) {
-  const employeeId = employeeIds.get('Sofia Rossi')!;
+  const employeeId = employeeIds.get('Alina Uzhva')!;
   const leaveTypeId = leaveTypeIds.get('paid-leave')!;
   const today = todayUtc();
   const startDate = addDays(today, -1);
@@ -242,7 +205,7 @@ async function seedLeaveRequest(
 }
 
 async function seedPosts(employeeIds: Map<string, string>) {
-  const authorId = employeeIds.get('Olena Petrenko')!;
+  const authorId = employeeIds.get('Anna Kovaleshchenko')!;
   const byTitle = new Map<string, string>();
 
   for (const post of posts) {
@@ -262,7 +225,7 @@ async function seedReactions(
   postIds: Map<string, string>,
 ) {
   const postId = postIds.get('Welcome to the new Home page')!;
-  const employeeId = employeeIds.get('Daniel Weber')!;
+  const employeeId = employeeIds.get('Aliona Litvinova')!;
   const emoji = '🎉';
 
   await prisma.postReaction.upsert({
@@ -291,7 +254,8 @@ async function seedCompanyLinks() {
 }
 
 async function main() {
-  const employeeIds = await seedEmployees();
+  await seedPeople(prisma);
+  const employeeIds = await loadHomeDashboardEmployeeIds();
   const leaveTypeIds = await seedLeaveTypes();
   await seedBalances(employeeIds, leaveTypeIds);
   await seedLeaveRequest(employeeIds, leaveTypeIds);

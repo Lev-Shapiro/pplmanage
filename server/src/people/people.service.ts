@@ -1,0 +1,246 @@
+import { Injectable } from '@nestjs/common';
+import {
+  EmployeeStatus,
+  JobLevel,
+  Prisma,
+  WorkType,
+} from '../generated/prisma/client';
+import { PrismaService } from '../shared/database/prisma.service';
+import {
+  DirectoryQueryDto,
+  SortDirection,
+  SortField,
+} from './dto/directory-query.dto';
+import { DirectoryResultDto } from './dto/directory-result.dto';
+import { FilterOptionsDto } from './dto/filter-options.dto';
+import {
+  EMPLOYEE_STATUS_BY_LABEL,
+  EMPLOYEE_STATUS_LABELS,
+  JOB_LEVEL_BY_LABEL,
+  JOB_LEVEL_LABELS,
+  WORK_TYPE_BY_LABEL,
+  WORK_TYPE_LABELS,
+} from './people-enum-labels';
+import { toDirectoryItemDto } from './people.mapper';
+
+const PER_PAGE = 24;
+const EMPTY_VALUE = 'empty';
+const NOT_EMPTY_VALUE = 'not empty';
+
+function buildFilterCondition(
+  values: string[] | undefined,
+  toRealCondition: (real: string[]) => Prisma.EmployeeWhereInput | undefined,
+  emptyCondition: Prisma.EmployeeWhereInput,
+  notEmptyCondition: Prisma.EmployeeWhereInput,
+): Prisma.EmployeeWhereInput | undefined {
+  const list = values ?? [];
+  const real = list.filter(
+    (value) => value !== EMPTY_VALUE && value !== NOT_EMPTY_VALUE,
+  );
+
+  const conditions: Prisma.EmployeeWhereInput[] = [];
+  const realCondition = real.length > 0 ? toRealCondition(real) : undefined;
+  if (realCondition) conditions.push(realCondition);
+  if (list.includes(EMPTY_VALUE)) conditions.push(emptyCondition);
+  if (list.includes(NOT_EMPTY_VALUE)) conditions.push(notEmptyCondition);
+
+  if (conditions.length === 0) return undefined;
+  return conditions.length === 1 ? conditions[0] : { OR: conditions };
+}
+
+function workTypeCondition(
+  labels: string[],
+): Prisma.EmployeeWhereInput | undefined {
+  const values = labels
+    .map((label) => WORK_TYPE_BY_LABEL[label])
+    .filter((value): value is WorkType => value !== undefined);
+  return values.length > 0 ? { workType: { in: values } } : undefined;
+}
+
+function jobLevelCondition(
+  labels: string[],
+): Prisma.EmployeeWhereInput | undefined {
+  const values = labels
+    .map((label) => JOB_LEVEL_BY_LABEL[label])
+    .filter((value): value is JobLevel => value !== undefined);
+  return values.length > 0 ? { jobLevel: { in: values } } : undefined;
+}
+
+function statusCondition(
+  labels: string[],
+): Prisma.EmployeeWhereInput | undefined {
+  const values = labels
+    .map((label) => EMPLOYEE_STATUS_BY_LABEL[label])
+    .filter((value): value is EmployeeStatus => value !== undefined);
+  return values.length > 0 ? { status: { in: values } } : undefined;
+}
+
+function buildWhere(query: DirectoryQueryDto): Prisma.EmployeeWhereInput {
+  const where: Prisma.EmployeeWhereInput = {};
+  if (query.search) {
+    where.fullName = { contains: query.search, mode: 'insensitive' };
+  }
+
+  const conditions = [
+    buildFilterCondition(
+      query.position,
+      (names) => ({ position: { name: { in: names } } }),
+      { positionId: null },
+      { positionId: { not: null } },
+    ),
+    buildFilterCondition(
+      query.department,
+      (names) => ({ department: { name: { in: names } } }),
+      { departmentId: null },
+      { departmentId: { not: null } },
+    ),
+    buildFilterCondition(
+      query.division,
+      (names) => ({ division: { name: { in: names } } }),
+      { divisionId: null },
+      { divisionId: { not: null } },
+    ),
+    buildFilterCondition(
+      query.location,
+      (names) => ({ location: { name: { in: names } } }),
+      { locationId: null },
+      { locationId: { not: null } },
+    ),
+    buildFilterCondition(
+      query.workType,
+      workTypeCondition,
+      { workType: null },
+      { workType: { not: null } },
+    ),
+    buildFilterCondition(
+      query.jobLevel,
+      jobLevelCondition,
+      { jobLevel: null },
+      { jobLevel: { not: null } },
+    ),
+    buildFilterCondition(query.status, statusCondition, { OR: [] }, {}),
+    buildFilterCondition(
+      query.manager,
+      (names) => ({ manager: { fullName: { in: names } } }),
+      { managerId: null },
+      { managerId: { not: null } },
+    ),
+    buildFilterCondition(
+      query.team,
+      (names) => ({
+        teamMemberships: { some: { team: { name: { in: names } } } },
+      }),
+      { teamMemberships: { none: {} } },
+      { teamMemberships: { some: {} } },
+    ),
+  ].filter(
+    (condition): condition is Prisma.EmployeeWhereInput =>
+      condition !== undefined,
+  );
+
+  if (conditions.length > 0) {
+    where.AND = conditions;
+  }
+
+  return where;
+}
+
+function buildOrderBy(
+  sort: SortField,
+  direction: SortDirection,
+): Prisma.EmployeeOrderByWithRelationInput {
+  switch (sort) {
+    case 'position':
+      return { position: { name: direction } };
+    case 'department':
+      return { department: { name: direction } };
+    case 'division':
+      return { division: { name: direction } };
+    case 'location':
+      return { location: { name: direction } };
+    case 'startsOn':
+      return { hireDate: direction };
+    case 'fullName':
+    default:
+      return { fullName: direction };
+  }
+}
+
+@Injectable()
+export class PeopleService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async directory(query: DirectoryQueryDto): Promise<DirectoryResultDto> {
+    const page = query.page && query.page > 0 ? query.page : 1;
+    const direction = query.direction ?? 'asc';
+    const where = buildWhere(query);
+    const orderBy = buildOrderBy(query.sort ?? 'fullName', direction);
+
+    const [rows, total] = await Promise.all([
+      this.prisma.employee.findMany({
+        where,
+        orderBy,
+        skip: (page - 1) * PER_PAGE,
+        take: PER_PAGE,
+        include: {
+          position: { select: { name: true } },
+          department: { select: { name: true } },
+          location: { select: { name: true } },
+          manager: { select: { id: true, fullName: true } },
+        },
+      }),
+      this.prisma.employee.count({ where }),
+    ]);
+
+    return {
+      items: rows.map(toDirectoryItemDto),
+      total,
+      page,
+      perPage: PER_PAGE,
+    };
+  }
+
+  async filterOptions(): Promise<FilterOptionsDto> {
+    const [positions, departments, divisions, locations, managers, teams] =
+      await Promise.all([
+        this.prisma.position.findMany({
+          orderBy: { sortOrder: 'asc' },
+          select: { name: true },
+        }),
+        this.prisma.department.findMany({
+          orderBy: { sortOrder: 'asc' },
+          select: { id: true, name: true, parentId: true, sortOrder: true },
+        }),
+        this.prisma.division.findMany({
+          orderBy: { sortOrder: 'asc' },
+          select: { name: true },
+        }),
+        this.prisma.location.findMany({
+          orderBy: { sortOrder: 'asc' },
+          select: { name: true },
+        }),
+        this.prisma.employee.findMany({
+          where: { reports: { some: {} } },
+          orderBy: { fullName: 'asc' },
+          select: { fullName: true },
+        }),
+        this.prisma.team.findMany({
+          orderBy: { sortOrder: 'asc' },
+          select: { name: true },
+        }),
+      ]);
+
+    return {
+      positions: positions.map((position) => position.name),
+      departments,
+      departmentLevels: [],
+      divisions: divisions.map((division) => division.name),
+      locations: locations.map((location) => location.name),
+      workTypes: Object.values(WORK_TYPE_LABELS),
+      jobLevels: Object.values(JOB_LEVEL_LABELS),
+      statuses: Object.values(EMPLOYEE_STATUS_LABELS),
+      managers: [...new Set(managers.map((manager) => manager.fullName))],
+      teams: teams.map((team) => team.name),
+    };
+  }
+}
