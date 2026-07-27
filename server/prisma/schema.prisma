@@ -25,18 +25,36 @@ enum LeaveRequestStatus {
   DECLINED
 }
 
+enum TaskType {
+  TASK
+  WORKFLOW
+}
+
+enum TaskActivityKind {
+  CREATED
+  COMPLETED
+  REOPENED
+  COMMENTED
+}
+
 model Employee {
-  id            String          @id @default(uuid())
-  fullName      String
-  jobTitle      String
-  avatarUrl     String?
-  hireDate      DateTime        @db.Date
-  isCurrentUser Boolean         @default(false)
-  createdAt     DateTime        @default(now())
-  posts         Post[]
-  reactions     PostReaction[]
-  balances      LeaveBalance[]
-  leaveRequests LeaveRequest[]
+  id              String          @id @default(uuid())
+  fullName        String
+  jobTitle        String
+  avatarUrl       String?
+  hireDate        DateTime        @db.Date
+  isCurrentUser   Boolean         @default(false)
+  createdAt       DateTime        @default(now())
+  posts           Post[]
+  reactions       PostReaction[]
+  balances        LeaveBalance[]
+  leaveRequests   LeaveRequest[]
+  assignedTasks   Task[]          @relation("TaskAssignee")
+  createdTasks    Task[]          @relation("TaskCreator")
+  completedTasks  Task[]          @relation("TaskCompletedBy")
+  associatedTasks Task[]          @relation("TaskAssociatedTo")
+  taskComments    TaskComment[]
+  taskActivities  TaskActivity[]  @relation("TaskActivityActor")
 }
 
 model LeaveType {
@@ -76,6 +94,57 @@ model LeaveRequest {
   leaveType   LeaveType          @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
 
   @@index([status, startDate, endDate])
+}
+
+model Task {
+  id              String         @id @default(uuid())
+  title           String
+  descriptionHtml String?
+  type            TaskType       @default(TASK)
+  startsOn        DateTime       @db.Date
+  dueOn           DateTime?      @db.Date
+  assigneeId      String
+  creatorId       String
+  completedAt     DateTime?
+  completedById   String?
+  associatedToId  String?
+  createdAt       DateTime       @default(now())
+  assignee        Employee       @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: Cascade)
+  creator         Employee       @relation("TaskCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  completedBy     Employee?      @relation("TaskCompletedBy", fields: [completedById], references: [id], onDelete: SetNull)
+  associatedTo    Employee?      @relation("TaskAssociatedTo", fields: [associatedToId], references: [id], onDelete: SetNull)
+  comments        TaskComment[]
+  activity        TaskActivity[]
+
+  @@index([assigneeId, completedAt])
+  @@index([creatorId])
+}
+
+model TaskComment {
+  id        String         @id @default(uuid())
+  taskId    String
+  authorId  String
+  body      String
+  createdAt DateTime       @default(now())
+  task      Task           @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author    Employee       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  activity  TaskActivity[]
+
+  @@index([taskId])
+}
+
+model TaskActivity {
+  id        String           @id @default(uuid())
+  taskId    String
+  kind      TaskActivityKind
+  actorId   String?
+  commentId String?
+  createdAt DateTime         @default(now())
+  task      Task             @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  actor     Employee?        @relation("TaskActivityActor", fields: [actorId], references: [id], onDelete: SetNull)
+  comment   TaskComment?     @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, createdAt])
 }
 
 model Post {
