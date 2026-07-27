@@ -1,0 +1,2108 @@
+{
+  "source": "https://gct.peopleforce.io — Directory /people/list (4 pages), Teams /teams?view=teams, Org chart /api/private/v3/people/org_chart, Departments /people/chart_departments",
+  "extractedOn": "2026-07-27",
+  "tenant": "WizardsDev / Global Cloud Team",
+  "catalogues": {
+    "statuses": [
+      "Employed"
+    ],
+    "departmentLevels": [],
+    "divisions": [
+      "CRYSTALISED",
+      "DevEducation",
+      "Intimate",
+      "MetaDialog",
+      "MetaMinder",
+      "RnD",
+      "Y TREE"
+    ],
+    "locations": [
+      "Abroad (not EU countries)",
+      "Dnipro",
+      "EU",
+      "Kharkiv",
+      "Kyiv",
+      "Other",
+      "UA",
+      "UA 2.0",
+      "YTREE Ukraine"
+    ],
+    "jobLevels": [
+      "Senior",
+      "Middle",
+      "Junior",
+      "Lead",
+      "Entry",
+      "Executive",
+      "Team Lead"
+    ],
+    "workTypes": [
+      "Bench",
+      "Career Break",
+      "Freelance",
+      "Full-time",
+      "Part-time"
+    ],
+    "positions": [
+      "Accountant",
+      "AI Content Designer",
+      "Back-end C# Developer",
+      "Back-end Golang Developer",
+      "Back-end Java Developer",
+      "Back-end NestJS Developer",
+      "Back-end Node.js Developer",
+      "Back-end PHP Developer",
+      "Back-end Python Developer",
+      "Back-end Ruby Developer",
+      "Back-end Wordpress Developer",
+      "BI-analyst",
+      "BI Developer",
+      "Business Analyst",
+      "Business Development Manager",
+      "CEO",
+      "Chief Business Development Officer",
+      "Computer Vision Engineer",
+      "Content manager",
+      "Copywriter",
+      "CPO",
+      "CTO",
+      "Department Head",
+      "DevOps",
+      "Front-end Developer",
+      "Front-end React Developer",
+      "Front-end Vue.js Developer",
+      "Full Stack Developer",
+      "Head of Business Unit",
+      "Head of HR",
+      "Head of Lead Generation",
+      "Head of Office",
+      "Head of RND Office",
+      "Head of Sales",
+      "HR Manager",
+      "HR People Partner",
+      "Lead Generation Specialist",
+      "Marketing Account Manager",
+      "Media Buyer",
+      "Mentor",
+      "ML-developer",
+      "Mobile Android Developer",
+      "Mobile iOS Developer",
+      "Product Manager",
+      "Project Manager",
+      "QA|AT Engineer",
+      "QA Engineer",
+      "React Native Developer",
+      "Recruiter",
+      "Sales Development Representative",
+      "Sales manager",
+      "Support Engineer",
+      "Support Lead",
+      "System Administrator",
+      "Talent Acquisition Manager",
+      "Talent Acquisition Specialist",
+      "Team Lead",
+      "TechOps Engineer",
+      "UI/UX Designer",
+      "User Acquisition Manager",
+      "VP of Operations",
+      "Web Designer"
+    ]
+  },
+  "employeeFields": [
+    "id",
+    "fullName",
+    "position",
+    "department",
+    "location",
+    "managerId",
+    "startsOn"
+  ],
+  "employees": [
+    [
+      "88753",
+      "Alina Fursenko",
+      "Business Analyst",
+      "XCritical UA",
+      "Dnipro",
+      "88751",
+      "07.11.2018"
+    ],
+    [
+      "88740",
+      "Alina Uzhva",
+      "Project Manager",
+      "CRYSTALISED",
+      "UA 2.0",
+      "88734",
+      "17.02.2020"
+    ],
+    [
+      "89846",
+      "Aliona Litvinova",
+      "QA|AT Engineer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "19.07.2021"
+    ],
+    [
+      "88701",
+      "Anastasiia Chyhrynova",
+      "QA Engineer",
+      "RnD Ext projects",
+      "Kharkiv",
+      "88677",
+      "22.11.2021"
+    ],
+    [
+      "348237",
+      "Anastasiia Nykytenko",
+      "QA Engineer",
+      "XCritical UA",
+      "Dnipro",
+      "88751",
+      "14.08.2024"
+    ],
+    [
+      "88794",
+      "Anastasiia Stepakhina",
+      "QA Engineer",
+      "XCritical UA",
+      "Dnipro",
+      "88751",
+      "19.07.2021"
+    ],
+    [
+      "275771",
+      "Anatolii Samoilenko",
+      "Project Manager",
+      "Front-end",
+      "UA 2.0",
+      "91425",
+      "14.02.2024"
+    ],
+    [
+      "89424",
+      "Andrii Kukuruza",
+      "System Administrator",
+      "Administrative",
+      "Dnipro",
+      "88355",
+      "21.01.2022"
+    ],
+    [
+      "83530",
+      "Anna Kovaleshchenko",
+      "Head of HR",
+      "Human Resource",
+      "Dnipro",
+      "88355",
+      "13.12.2021"
+    ],
+    [
+      "300038",
+      "Anton Chykunov",
+      "Project Manager",
+      "Front-end",
+      "UA 2.0",
+      "91425",
+      "23.04.2024"
+    ],
+    [
+      "89812",
+      "Anton Kiyan",
+      "Back-end Java Developer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "25.04.2018"
+    ],
+    [
+      "93304",
+      "Anton Levshukov",
+      "DevOps",
+      "XCritical",
+      "Other",
+      "93270",
+      "09.04.2018"
+    ],
+    [
+      "93295",
+      "Anton Mukhin",
+      "Project Manager",
+      "XCritical",
+      "Other",
+      "93270",
+      "06.03.2017"
+    ],
+    [
+      "95408",
+      "Anton Steklov",
+      "Back-end Ruby Developer",
+      "RnD Ext projects",
+      "UA 2.0",
+      "88677",
+      "15.02.2022"
+    ],
+    [
+      "89820",
+      "Artem Kornev",
+      "Front-end React Developer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "12.09.2019"
+    ],
+    [
+      "88712",
+      "Artem Vakulenko",
+      "Back-end NestJS Developer",
+      "RnD Ext projects",
+      "Kharkiv",
+      "88355",
+      "02.08.2021"
+    ],
+    [
+      "88687",
+      "Borys Andrzhiievskyi",
+      "Back-end Node.js Developer",
+      "RnD Ext projects",
+      "Kharkiv",
+      "88355",
+      "04.05.2020"
+    ],
+    [
+      "88863",
+      "Daria Stupar",
+      "DevOps",
+      "",
+      "UA",
+      "88355",
+      "16.11.2020"
+    ],
+    [
+      "88686",
+      "Diana Cherednyk",
+      "Project Manager",
+      "RnD Ext projects",
+      "EU",
+      "88355",
+      "12.05.2020"
+    ],
+    [
+      "406099",
+      "Dmitrii Solovev",
+      "Back-end Python Developer",
+      "Intimate",
+      "Other",
+      "93270",
+      "18.11.2024"
+    ],
+    [
+      "89841",
+      "Dmytro Baitalyuk",
+      "QA|AT Engineer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "30.09.2019"
+    ],
+    [
+      "90255",
+      "Dmytro Buhaiov",
+      "Full Stack Developer",
+      "Front-end",
+      "UA 2.0",
+      "91425",
+      "19.08.2020"
+    ],
+    [
+      "89828",
+      "Dmytro Chervonyi",
+      "Front-end React Developer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "18.03.2016"
+    ],
+    [
+      "89819",
+      "Dmytro Remizov",
+      "Mobile iOS Developer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "20.02.2019"
+    ],
+    [
+      "96818",
+      "Dmytro Tsarenko",
+      "QA Engineer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "21.02.2022"
+    ],
+    [
+      "135500",
+      "Eduard Rakov",
+      "Back-end Java Developer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "03.10.2022"
+    ],
+    [
+      "90262",
+      "Erik Zalialutdinov",
+      "Back-end PHP Developer",
+      "Front-end",
+      "UA 2.0",
+      "91425",
+      "01.07.2020"
+    ],
+    [
+      "90264",
+      "Hennadii Kharchenko",
+      "Project Manager",
+      "Front-end",
+      "Kyiv",
+      "91425",
+      "22.07.2020"
+    ],
+    [
+      "90265",
+      "Igor Kolechkin",
+      "Front-end Developer",
+      "Front-end",
+      "EU",
+      "91425",
+      "18.03.2024"
+    ],
+    [
+      "88754",
+      "Iryna Hershun",
+      "Back-end C# Developer",
+      "XCritical UA",
+      "Dnipro",
+      "88751",
+      "16.10.2018"
+    ],
+    [
+      "88745",
+      "Ivan Tykhonchuk",
+      "Front-end React Developer",
+      "CRYSTALISED",
+      "Kyiv",
+      "88740",
+      "17.02.2020"
+    ],
+    [
+      "88855",
+      "Kateryna Bila",
+      "QA Engineer",
+      "XCritical UA",
+      "UA",
+      "88751",
+      "02.08.2018"
+    ],
+    [
+      "87365",
+      "Kateryna Nemer",
+      "Talent Acquisition Manager",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "13.10.2020"
+    ],
+    [
+      "88355",
+      "Kostiantyn Abramenkov",
+      "Head of Business Unit",
+      "Administrative",
+      "Dnipro",
+      "",
+      "26.07.2016"
+    ],
+    [
+      "90270",
+      "Kostiantyn Topchiy",
+      "Front-end Developer",
+      "Front-end",
+      "UA 2.0",
+      "91425",
+      "02.09.2019"
+    ],
+    [
+      "88868",
+      "Kostiantyn Yesikov",
+      "Back-end Java Developer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "16.03.2016"
+    ],
+    [
+      "88767",
+      "Kseniia Lubenska",
+      "QA Engineer",
+      "XCritical UA",
+      "Dnipro",
+      "88751",
+      "22.07.2019"
+    ],
+    [
+      "89811",
+      "Larysa Khomiakova",
+      "Back-end Java Developer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "01.03.2021"
+    ],
+    [
+      "770057",
+      "Lev Shapiro",
+      "",
+      "",
+      "",
+      "",
+      "26.07.2026"
+    ],
+    [
+      "93220",
+      "Liudmila Ivanova",
+      "Project Manager",
+      "Front-end",
+      "Other",
+      "91425",
+      "03.08.2021"
+    ],
+    [
+      "90273",
+      "Maksym Hunia",
+      "Front-end Developer",
+      "Front-end",
+      "Dnipro",
+      "91425",
+      "19.04.2021"
+    ],
+    [
+      "88672",
+      "Maksym Kulinich",
+      "Team Lead",
+      "RnD Ext projects",
+      "Dnipro",
+      "88355",
+      "26.04.2018"
+    ],
+    [
+      "88797",
+      "Maksym Lipko",
+      "Full Stack Developer",
+      "MetaDialog",
+      "Dnipro",
+      "88355",
+      "30.08.2021"
+    ],
+    [
+      "88691",
+      "Maksym Oancha",
+      "Back-end Node.js Developer",
+      "RnD Ext projects",
+      "Dnipro",
+      "",
+      "29.08.2018"
+    ],
+    [
+      "88769",
+      "Maksym Zima",
+      "Full Stack Developer",
+      "CRYSTALISED",
+      "Dnipro",
+      "88740",
+      "12.06.2017"
+    ],
+    [
+      "89829",
+      "Marharyta Varchenko",
+      "Mobile Android Developer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "11.01.2021"
+    ],
+    [
+      "88782",
+      "Maria Savina",
+      "Front-end React Developer",
+      "XCritical UA",
+      "Kharkiv",
+      "88751",
+      "02.08.2021"
+    ],
+    [
+      "93302",
+      "Mikhail Kossinov",
+      "DevOps",
+      "XCritical",
+      "Abroad (not EU countries)",
+      "93270",
+      "11.08.2021"
+    ],
+    [
+      "89830",
+      "Mykyta Sizyntsev",
+      "Mobile Android Developer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "11.10.2021"
+    ],
+    [
+      "98199",
+      "Natalia Nikulina",
+      "QA Engineer",
+      "Intimate",
+      "Dnipro",
+      "91425",
+      "01.08.2022"
+    ],
+    [
+      "763562",
+      "Nikita Kolesnik",
+      "",
+      "",
+      "",
+      "",
+      "16.07.2026"
+    ],
+    [
+      "93305",
+      "Nikolay Volunets",
+      "DevOps",
+      "XCritical",
+      "Other",
+      "93270",
+      "06.10.2020"
+    ],
+    [
+      "88673",
+      "Oleksandr Horoshko",
+      "QA|AT Engineer",
+      "RnD Ext projects",
+      "Dnipro",
+      "88672",
+      "08.10.2018"
+    ],
+    [
+      "88734",
+      "Oleksandr Ivanov",
+      "Head of Business Unit",
+      "CRYSTALISED",
+      "UA 2.0",
+      "88355",
+      "16.03.2016"
+    ],
+    [
+      "88735",
+      "Oleksandr Litvinov",
+      "Head of Business Unit",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88355",
+      "17.02.2016"
+    ],
+    [
+      "90241",
+      "Oleksandr Vasinskyi",
+      "QA|AT Engineer",
+      "Front-end",
+      "UA 2.0",
+      "91425",
+      "25.09.2018"
+    ],
+    [
+      "88705",
+      "Oleksii Malyk",
+      "Front-end React Developer",
+      "RnD Ext projects",
+      "Kharkiv",
+      "88355",
+      "05.08.2021"
+    ],
+    [
+      "88759",
+      "Oleksiy Parokinnyy",
+      "Back-end C# Developer",
+      "XCritical UA",
+      "Dnipro",
+      "88751",
+      "01.11.2016"
+    ],
+    [
+      "88677",
+      "Olena Kabachenko",
+      "Project Manager",
+      "RnD Ext projects",
+      "Dnipro",
+      "88355",
+      "25.11.2020"
+    ],
+    [
+      "89814",
+      "Olga Mazur",
+      "Back-end Java Developer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "19.11.2018"
+    ],
+    [
+      "93325",
+      "Olga Radeeva",
+      "Front-end Developer",
+      "XCritical",
+      "Other",
+      "93270",
+      "16.06.2021"
+    ],
+    [
+      "88805",
+      "Olha Prokhorova",
+      "QA|AT Engineer",
+      "XCritical UA",
+      "Dnipro",
+      "88751",
+      "14.06.2021"
+    ],
+    [
+      "88681",
+      "Pavlo Vernygora",
+      "Front-end React Developer",
+      "RnD Ext projects",
+      "Dnipro",
+      "88355",
+      "06.09.2021"
+    ],
+    [
+      "472918",
+      "Regina Valiullova",
+      "BI-analyst",
+      "Intimate",
+      "UA 2.0",
+      "91425",
+      "01.01.2024"
+    ],
+    [
+      "89818",
+      "Roman Nemer",
+      "Back-end Java Developer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "13.07.2018"
+    ],
+    [
+      "90283",
+      "Roman Voloshyn",
+      "QA Engineer",
+      "Front-end",
+      "UA",
+      "91425",
+      "14.06.2021"
+    ],
+    [
+      "120828",
+      "Ruslan Mikhraliiev",
+      "Back-end Java Developer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "11.07.2022"
+    ],
+    [
+      "88676",
+      "Ruslan Yaremenko",
+      "Project Manager",
+      "RnD Ext projects",
+      "Dnipro",
+      "88355",
+      "10.12.2019"
+    ],
+    [
+      "385548",
+      "Serhii Shatokhin",
+      "QA|AT Engineer",
+      "XCritical UA",
+      "Dnipro",
+      "88751",
+      "04.11.2024"
+    ],
+    [
+      "90287",
+      "Taras Kerbut",
+      "QA|AT Engineer",
+      "Front-end",
+      "Dnipro",
+      "91425",
+      "10.07.2018"
+    ],
+    [
+      "90288",
+      "Tetiana Kadetska",
+      "Front-end Developer",
+      "Front-end",
+      "Kyiv",
+      "91425",
+      "01.07.2020"
+    ],
+    [
+      "92346",
+      "Tetiana Savanchuk",
+      "Accountant",
+      "Finance",
+      "Dnipro",
+      "89147",
+      "03.02.2020"
+    ],
+    [
+      "144078",
+      "Tim Kravchenko",
+      "Back-end Java Developer",
+      "XCritical",
+      "Other",
+      "93270",
+      "01.01.2016"
+    ],
+    [
+      "93270",
+      "Timofey Tsushko",
+      "Head of RND Office",
+      "XCritical",
+      "Abroad (not EU countries)",
+      "",
+      "13.03.2017"
+    ],
+    [
+      "88710",
+      "Valentyna Yakubenko",
+      "QA Engineer",
+      "RnD Ext projects",
+      "Dnipro",
+      "88672",
+      "12.04.2021"
+    ],
+    [
+      "91425",
+      "Vera Semenova",
+      "Head of Business Unit",
+      "Front-end",
+      "Abroad (not EU countries)",
+      "",
+      "29.03.2021"
+    ],
+    [
+      "88751",
+      "Veronika Zaiets",
+      "Department Head",
+      "XCritical UA",
+      "Dnipro",
+      "88355",
+      "01.12.2017"
+    ],
+    [
+      "116066",
+      "Vitaliy Galkin",
+      "CTO",
+      "Front-end",
+      "Kyiv",
+      "91425",
+      "20.06.2022"
+    ],
+    [
+      "106245",
+      "Vladimir Vygolko",
+      "DevOps",
+      "Front-end",
+      "Other",
+      "91425",
+      "04.05.2022"
+    ],
+    [
+      "124233",
+      "Vladyslav Mertvychenko",
+      "Front-end React Developer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "04.08.2022"
+    ],
+    [
+      "633831",
+      "Vladyslav Skyrta",
+      "AI Content Designer",
+      "Intimate",
+      "UA",
+      "91425",
+      "02.02.2026"
+    ],
+    [
+      "88671",
+      "Vladyslav Yehorov",
+      "Back-end Node.js Developer",
+      "RnD Ext projects",
+      "Dnipro",
+      "88355",
+      "10.07.2019"
+    ],
+    [
+      "89813",
+      "Volodymyr Petliuk",
+      "Back-end Java Developer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "08.04.2019"
+    ],
+    [
+      "89147",
+      "Volodymyr Slyzkoy",
+      "Head of Office",
+      "Finance",
+      "UA",
+      "88355",
+      "22.01.2018"
+    ],
+    [
+      "88693",
+      "Vyacheslav Bondarenko",
+      "Front-end React Developer",
+      "RnD Ext projects",
+      "Dnipro",
+      "88355",
+      "02.08.2021"
+    ],
+    [
+      "90296",
+      "Yana Shuvaieva",
+      "Front-end Developer",
+      "Front-end",
+      "UA 2.0",
+      "91425",
+      "01.07.2020"
+    ],
+    [
+      "88755",
+      "Yana Sytnyk",
+      "QA Engineer",
+      "XCritical UA",
+      "EU",
+      "88751",
+      "30.03.2026"
+    ],
+    [
+      "89823",
+      "Yaroslav Moiseev",
+      "Front-end React Developer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "01.11.2016"
+    ],
+    [
+      "89816",
+      "Yehor Us",
+      "Back-end Java Developer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "05.07.2021"
+    ],
+    [
+      "88871",
+      "Yevgen Malykhin",
+      "Front-end React Developer",
+      "XCritical UA",
+      "UA",
+      "88751",
+      "01.06.2017"
+    ],
+    [
+      "89822",
+      "Yevhen Sytnyk",
+      "Front-end React Developer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "07.11.2018"
+    ],
+    [
+      "88692",
+      "Yevhenii Zherebilov",
+      "Back-end NestJS Developer",
+      "RnD Ext projects",
+      "Dnipro",
+      "88672",
+      "01.11.2016"
+    ],
+    [
+      "89838",
+      "Yulia Melnychenko",
+      "QA|AT Engineer",
+      "Y TREE",
+      "YTREE Ukraine",
+      "88735",
+      "16.03.2016"
+    ]
+  ],
+  "teamFields": [
+    "id",
+    "name",
+    "leadId",
+    "memberCount",
+    "memberIds"
+  ],
+  "teams": [
+    [
+      "30686",
+      "[Ext] Biobanking",
+      "88355",
+      2,
+      [
+        "88681",
+        "88691"
+      ]
+    ],
+    [
+      "25708",
+      "[Ext] Crisp (TailOn)",
+      "91425",
+      3,
+      [
+        "90262",
+        "116066",
+        "88863"
+      ]
+    ],
+    [
+      "30583",
+      "[Ext] Fast XE",
+      "88740",
+      3,
+      [
+        "88676",
+        "88769",
+        "88745"
+      ]
+    ],
+    [
+      "19495",
+      "[Ext] Menora - Chabad",
+      "91425",
+      1,
+      [
+        "98199"
+      ]
+    ],
+    [
+      "2471",
+      "[Ext] Waivio",
+      "88686",
+      1,
+      [
+        "88687"
+      ]
+    ],
+    [
+      "3614",
+      "[Ext] Y TREE",
+      "88735",
+      22,
+      [
+        "89846",
+        "89812",
+        "89820",
+        "89819",
+        "96818",
+        "89841",
+        "89828",
+        "89838",
+        "89811",
+        "89829",
+        "89830",
+        "89814",
+        "89818",
+        "89813",
+        "89823",
+        "89816",
+        "89822",
+        "120828",
+        "135500",
+        "88868",
+        "124233",
+        "87365"
+      ]
+    ],
+    [
+      "25709",
+      "[Ext] [CRYSTALISED] - Domenech AI",
+      "88734",
+      0,
+      []
+    ],
+    [
+      "25317",
+      "[Ext] [CRYSTALISED] - Helmet Wash",
+      "88734",
+      2,
+      [
+        "88740",
+        "88769"
+      ]
+    ],
+    [
+      "25319",
+      "[Ext] [CRYSTALISED] - Menora Trading",
+      "88734",
+      1,
+      [
+        "88740"
+      ]
+    ],
+    [
+      "13772",
+      "[Ext] [INFUSE] CW Constructor",
+      "88676",
+      3,
+      [
+        "88705",
+        "88693",
+        "88671"
+      ]
+    ],
+    [
+      "2472",
+      "[Ext] [INFUSE] Infotelligent",
+      "88672",
+      5,
+      [
+        "88673",
+        "88692",
+        "88710",
+        "88712",
+        "88355"
+      ]
+    ],
+    [
+      "2469",
+      "[Ext] [INFUSE] InfuseMedia",
+      "88677",
+      4,
+      [
+        "95408",
+        "88701",
+        "88355",
+        "88691"
+      ]
+    ],
+    [
+      "16461",
+      "[Ext] [INFUSE] Websites",
+      "",
+      7,
+      [
+        "90255",
+        "90273",
+        "90288",
+        "90265",
+        "106245",
+        "90283",
+        "116066"
+      ]
+    ],
+    [
+      "25321",
+      "[Ext] [MetaDialog] - SME DET",
+      "88734",
+      0,
+      []
+    ],
+    [
+      "11891",
+      "[Int] Administrative",
+      "88355",
+      6,
+      [
+        "83530",
+        "89424",
+        "92346",
+        "89147",
+        "88734",
+        "91425"
+      ]
+    ],
+    [
+      "13242",
+      "[Int] AskMe",
+      "88734",
+      0,
+      []
+    ],
+    [
+      "26427",
+      "[Int] Bench",
+      "88355",
+      1,
+      [
+        "88691"
+      ]
+    ],
+    [
+      "29521",
+      "[Int] CINEMIX",
+      "91425",
+      4,
+      [
+        "90241",
+        "95408",
+        "88681",
+        "472918"
+      ]
+    ],
+    [
+      "12830",
+      "[Int] CRYSTALISED",
+      "88740",
+      3,
+      [
+        "88734",
+        "88745",
+        "88769"
+      ]
+    ],
+    [
+      "16463",
+      "[Int] Design and Marketing",
+      "91425",
+      0,
+      []
+    ],
+    [
+      "25320",
+      "[Int] FX - SLG AI",
+      "88734",
+      1,
+      [
+        "472918"
+      ]
+    ],
+    [
+      "16462",
+      "[Int] FX Landings",
+      "",
+      3,
+      [
+        "90287",
+        "90262",
+        "106245"
+      ]
+    ],
+    [
+      "25723",
+      "[Int] FX Phone services",
+      "90264",
+      0,
+      []
+    ],
+    [
+      "25724",
+      "[Int] FX Phone services - leads quality bot",
+      "90264",
+      1,
+      [
+        "90262"
+      ]
+    ],
+    [
+      "13243",
+      "[Int] FX Sales AI Trainer",
+      "88734",
+      0,
+      []
+    ],
+    [
+      "12836",
+      "[Int] FX Websites",
+      "93220",
+      7,
+      [
+        "90296",
+        "300038",
+        "90287",
+        "90270",
+        "90241",
+        "90264",
+        "106245"
+      ]
+    ],
+    [
+      "8644",
+      "[Int] Intimate",
+      "91425",
+      4,
+      [
+        "98199",
+        "472918",
+        "406099",
+        "633831"
+      ]
+    ],
+    [
+      "2531",
+      "[Int] MetaDialog",
+      "",
+      1,
+      [
+        "88797"
+      ]
+    ],
+    [
+      "13244",
+      "[Int] Outreach AI",
+      "88734",
+      0,
+      []
+    ],
+    [
+      "12841",
+      "[Int] SEO + Other Websites",
+      "275771",
+      2,
+      [
+        "90296",
+        "106245"
+      ]
+    ],
+    [
+      "12840",
+      "[Int] SEO Copywriting Team",
+      "91425",
+      0,
+      []
+    ],
+    [
+      "19955",
+      "[Int] Unison",
+      "88734",
+      0,
+      []
+    ],
+    [
+      "3256",
+      "[Int] XCritical CRM",
+      "93270",
+      18,
+      [
+        "88767",
+        "88782",
+        "93325",
+        "348237",
+        "93295",
+        "88754",
+        "88759",
+        "144078",
+        "88871",
+        "88794",
+        "88855",
+        "88753",
+        "385548",
+        "88805",
+        "93305",
+        "93302",
+        "93304",
+        "88755"
+      ]
+    ]
+  ],
+  "departmentFields": [
+    "id",
+    "parentId",
+    "name",
+    "headId",
+    "directHeadcount"
+  ],
+  "departments": [
+    [
+      "0",
+      null,
+      "WizardsDev",
+      null,
+      93
+    ],
+    [
+      "31928",
+      "0",
+      "Y TREE",
+      "88735",
+      23
+    ],
+    [
+      "54219",
+      "0",
+      "MetaMinder",
+      null,
+      0
+    ],
+    [
+      "67424",
+      "0",
+      "RnD",
+      "88355",
+      0
+    ],
+    [
+      "67461",
+      "0",
+      "Intimate",
+      "91425",
+      4
+    ],
+    [
+      "67464",
+      "0",
+      "CRYSTALISED",
+      "88734",
+      4
+    ],
+    [
+      "31635",
+      "67424",
+      "WebApp",
+      null,
+      0
+    ],
+    [
+      "31974",
+      "67424",
+      "Front-end",
+      "91425",
+      17
+    ],
+    [
+      "67445",
+      "67424",
+      "RnD Ext projects",
+      null,
+      16
+    ],
+    [
+      "70853",
+      "67424",
+      "XCritical",
+      "93270",
+      7
+    ],
+    [
+      "70854",
+      "67424",
+      "XCritical UA",
+      "88751",
+      13
+    ],
+    [
+      "70905",
+      "67424",
+      "Administrative",
+      "88355",
+      2
+    ],
+    [
+      "30132",
+      "70905",
+      "Human Resource",
+      "83530",
+      1
+    ],
+    [
+      "44852",
+      "70905",
+      "Finance",
+      "89147",
+      2
+    ]
+  ],
+  "departmentNotes": {
+    "headNamesNotInDirectory": {
+      "31635": "Alina Vlasova",
+      "54219": "Michael Barbarich"
+    },
+    "nodeLevelColor": "#91A4B7",
+    "countLabelSingular": "1 person",
+    "countLabelPlural": "{n} people",
+    "parenthesisedNumber": "sum of all descendant departments' directHeadcount",
+    "badgeFormat": "{directChildCount} ({deeperDescendantCount})"
+  },
+  "profileFields": [
+    "id",
+    "email",
+    "workType",
+    "division",
+    "jobLevel"
+  ],
+  "profileNotes": "Emails are synthetic (firstname.lastname@globalcloudteam.example, an RFC 2606 reserved TLD that cannot resolve) — real addresses are deliberately not mirrored. Job level is unset for all but one employee in the source tenant, so the Job level filter legitimately matches nothing.",
+  "profiles": [
+    [
+      "83530",
+      "anna.kovaleshchenko@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "87365",
+      "kateryna.nemer@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "88355",
+      "kostiantyn.abramenkov@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88671",
+      "vladyslav.yehorov@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88672",
+      "maksym.kulinich@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88673",
+      "oleksandr.horoshko@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88676",
+      "ruslan.yaremenko@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88677",
+      "olena.kabachenko@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88681",
+      "pavlo.vernygora@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88686",
+      "diana.cherednyk@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88687",
+      "borys.andrzhiievskyi@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88691",
+      "maksym.oancha@globalcloudteam.example",
+      "Bench",
+      "RnD",
+      ""
+    ],
+    [
+      "88692",
+      "yevhenii.zherebilov@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88693",
+      "vyacheslav.bondarenko@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88701",
+      "anastasiia.chyhrynova@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88705",
+      "oleksii.malyk@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88710",
+      "valentyna.yakubenko@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88712",
+      "artem.vakulenko@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88734",
+      "oleksandr.ivanov@globalcloudteam.example",
+      "Full-time",
+      "CRYSTALISED",
+      ""
+    ],
+    [
+      "88735",
+      "oleksandr.litvinov@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "88740",
+      "alina.uzhva@globalcloudteam.example",
+      "Full-time",
+      "CRYSTALISED",
+      ""
+    ],
+    [
+      "88745",
+      "ivan.tykhonchuk@globalcloudteam.example",
+      "Full-time",
+      "CRYSTALISED",
+      ""
+    ],
+    [
+      "88751",
+      "veronika.zaiets@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88753",
+      "alina.fursenko@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88754",
+      "iryna.hershun@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88755",
+      "yana.sytnyk@globalcloudteam.example",
+      "Part-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88759",
+      "oleksiy.parokinnyy@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88767",
+      "kseniia.lubenska@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88769",
+      "maksym.zima@globalcloudteam.example",
+      "Full-time",
+      "CRYSTALISED",
+      ""
+    ],
+    [
+      "88782",
+      "maria.savina@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88794",
+      "anastasiia.stepakhina@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88797",
+      "maksym.lipko@globalcloudteam.example",
+      "Full-time",
+      "MetaDialog",
+      ""
+    ],
+    [
+      "88805",
+      "olha.prokhorova@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88855",
+      "kateryna.bila@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "88863",
+      "daria.stupar@globalcloudteam.example",
+      "Full-time",
+      "",
+      "Junior"
+    ],
+    [
+      "88868",
+      "kostiantyn.yesikov@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "88871",
+      "yevgen.malykhin@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "89147",
+      "volodymyr.slyzkoy@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "89424",
+      "andrii.kukuruza@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "89811",
+      "larysa.khomiakova@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "89812",
+      "anton.kiyan@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "89813",
+      "volodymyr.petliuk@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "89814",
+      "olga.mazur@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "89816",
+      "yehor.us@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "89818",
+      "roman.nemer@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "89819",
+      "dmytro.remizov@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "89820",
+      "artem.kornev@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "89822",
+      "yevhen.sytnyk@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "89823",
+      "yaroslav.moiseev@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "89828",
+      "dmytro.chervonyi@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "89829",
+      "marharyta.varchenko@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "89830",
+      "mykyta.sizyntsev@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "89838",
+      "yulia.melnychenko@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "89841",
+      "dmytro.baitalyuk@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "89846",
+      "aliona.litvinova@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "90241",
+      "oleksandr.vasinskyi@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "90255",
+      "dmytro.buhaiov@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "90262",
+      "erik.zalialutdinov@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "90264",
+      "hennadii.kharchenko@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "90265",
+      "igor.kolechkin@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "90270",
+      "kostiantyn.topchiy@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "90273",
+      "maksym.hunia@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "90283",
+      "roman.voloshyn@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "90287",
+      "taras.kerbut@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "90288",
+      "tetiana.kadetska@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "90296",
+      "yana.shuvaieva@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "91425",
+      "vera.semenova@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "92346",
+      "tetiana.savanchuk@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "93220",
+      "liudmila.ivanova@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "93270",
+      "timofey.tsushko@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "93295",
+      "anton.mukhin@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "93302",
+      "mikhail.kossinov@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "93304",
+      "anton.levshukov@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "93305",
+      "nikolay.volunets@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "93325",
+      "olga.radeeva@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "95408",
+      "anton.steklov@globalcloudteam.example",
+      "Bench",
+      "RnD",
+      ""
+    ],
+    [
+      "96818",
+      "dmytro.tsarenko@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "98199",
+      "natalia.nikulina@globalcloudteam.example",
+      "Full-time",
+      "Intimate",
+      ""
+    ],
+    [
+      "106245",
+      "vladimir.vygolko@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "116066",
+      "vitaliy.galkin@globalcloudteam.example",
+      "",
+      "RnD",
+      ""
+    ],
+    [
+      "120828",
+      "ruslan.mikhraliiev@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "124233",
+      "vladyslav.mertvychenko@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "135500",
+      "eduard.rakov@globalcloudteam.example",
+      "Full-time",
+      "Y TREE",
+      ""
+    ],
+    [
+      "144078",
+      "tim.kravchenko@globalcloudteam.example",
+      "",
+      "RnD",
+      ""
+    ],
+    [
+      "275771",
+      "anatolii.samoilenko@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "300038",
+      "anton.chykunov@globalcloudteam.example",
+      "",
+      "RnD",
+      ""
+    ],
+    [
+      "348237",
+      "anastasiia.nykytenko@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "385548",
+      "serhii.shatokhin@globalcloudteam.example",
+      "Full-time",
+      "RnD",
+      ""
+    ],
+    [
+      "406099",
+      "dmitrii.solovev@globalcloudteam.example",
+      "Part-time",
+      "Intimate",
+      ""
+    ],
+    [
+      "472918",
+      "regina.valiullova@globalcloudteam.example",
+      "Full-time",
+      "Intimate",
+      ""
+    ],
+    [
+      "633831",
+      "vladyslav.skyrta@globalcloudteam.example",
+      "Freelance",
+      "Intimate",
+      ""
+    ],
+    [
+      "763562",
+      "nikita.kolesnik@globalcloudteam.example",
+      "",
+      "",
+      ""
+    ],
+    [
+      "770057",
+      "lev.shapiro@globalcloudteam.example",
+      "",
+      "",
+      ""
+    ]
+  ],
+  "avatarNotes": "Profile photos are deliberately not mirrored. Every employee seeds avatarUrl = null and renders as initials."
+}
