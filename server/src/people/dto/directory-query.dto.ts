@@ -16,6 +16,7 @@ export const SORT_FIELDS = [
   'division',
   'location',
   'startsOn',
+  'manager',
 ] as const;
 export type SortField = (typeof SORT_FIELDS)[number];
 

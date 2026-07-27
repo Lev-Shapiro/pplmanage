@@ -160,6 +160,8 @@ function buildOrderBy(
       return { location: { name: direction } };
     case 'startsOn':
       return { hireDate: direction };
+    case 'manager':
+      return { manager: { fullName: direction } };
     case 'fullName':
     default:
       return { fullName: direction };

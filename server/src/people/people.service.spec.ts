@@ -152,6 +152,19 @@ describe('PeopleService', () => {
       );
     });
 
+    it('sorts by manager producing a manager.fullName orderBy', async () => {
+      prisma.employee.findMany.mockResolvedValue([]);
+      prisma.employee.count.mockResolvedValue(0);
+
+      await service.directory({ sort: 'manager', direction: 'desc' });
+
+      expect(prisma.employee.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          orderBy: { manager: { fullName: 'desc' } },
+        }),
+      );
+    });
+
     it('returns the final 21 employees (73 - 93 of 93) on page 4', async () => {
       const page4Raw = sortedRaw.slice(72, 93);
       prisma.employee.findMany.mockResolvedValue(
