@@ -8,26 +8,42 @@ Follow-up to [the Tasks list page](2026-07-27-tasks-page-design.md), which links
 
 ## Evidence
 
-Derived from two full-page captures taken on 2026-07-27 during the list-page
-migration: a completed workflow task (`Check out the English policy`) and an open
-plain task (`[test] migration reference task`).
+Extracted from the live tenant on 2026-07-27: DOM, computed styles and captures of a
+completed workflow task (`Check out the English policy`) and the same plain task
+(`[test] migration reference task`) in both its open and completed states.
 
-Two behaviours were **not** observable in those captures and are implemented under
-stated assumptions, flagged in "Open questions" below. They must be checked against
-the live page before this is called done.
+Both behaviours originally listed as open questions have since been confirmed against
+the live page; see "Confirmed behaviours" below.
 
 ## Layout
 
-Two columns. Main content left, a field sidebar right, roughly 2:1.
+Two columns, Bootstrap `col-md-9` + `col-md-3` — main content left, field sidebar
+right, a 3:1 split.
 
 ### Header
 
-- A `‹ Back` link above everything.
-- A status glyph left of the title: a filled green circle with a white check when
-  completed, an empty grey outline circle when open.
-- The title, large and bold.
-- Actions right: an open task shows a `⋯` overflow button then a primary
-  `Complete task`; a completed task shows a secondary `Reopen task`.
+- A `‹ Back` link above everything, with a chevron-left glyph.
+- A status glyph left of the title, rendered at `2x`: a filled green circle-check
+  (tooltip `Completed`) when completed, an empty grey outline circle (tooltip
+  `Incomplete`) when open.
+- The title at `font-medium` / `text-lg` — medium weight, 18px. Not a large bold
+  heading.
+- Actions right, in a `gap-1` row:
+  - Open: a `⋯` overflow button (light button style) then a **primary**
+    `Complete task` with a check glyph.
+  - Completed: a single `Reopen task` with a repeat glyph. Note this is styled
+    **white with an inset ring and a shadow** — not the grey secondary fill the list
+    page's row action uses.
+
+### Overflow menu
+
+Only present on an open task. Anchored bottom-end:
+
+| Item | Glyph | Action |
+| --- | --- | --- |
+| `Edit` | pencil | opens `/tasks/:id/edit` |
+| *divider* | | |
+| `Delete` | trash, in the danger colour | `DELETE /tasks/:id`, guarded by an `Are you sure?` confirm |
 
 ### Main column
 
@@ -36,25 +52,32 @@ colour.
 
 **Activity card** —
 - Heading `Activity`, with a `Show all activity` checkbox right-aligned on the same
-  row. The checkbox renders in the primary colour when checked.
+  row. The checkbox renders in the primary colour when checked, and is **checked by
+  default**.
 - A vertical timeline: each entry is a small dot on a rule, then a line of text.
-  Observed entries:
-  - `Lev Shapiro completed the task · about 3 hours ago`
-  - `API created task · about 6 hours ago`
-  - `Lev Shapiro created task · less than a minute ago`
-  The actor renders as a link; the relative timestamp is muted and separated by `·`.
-  A system actor with no employee record renders as plain text (`API`).
+  Confirmed phrasing per activity kind:
+
+  | Kind | Renders as |
+  | --- | --- |
+  | `CREATED` | `<actor> created task` |
+  | `COMPLETED` | `<actor> completed the task` |
+  | `REOPENED` | `<actor> marked the task as incomplete` |
+
+  The actor renders as a link; the relative timestamp is muted and separated by a
+  `·`, and carries a tooltip with the absolute datetime (`Jul 27, 2026 13:03`). A
+  system actor with no employee record renders as plain text — the source shows
+  `API created task` for API-created tasks. Newest first.
 - A comment composer below the timeline: a bordered box with the placeholder
   `Click here to add a note. Use @name to mention someone.`, a formatting toolbar
-  (bold, italic, underline, bullet list, link, file, emoji), and a primary `Comment`
-  button right-aligned beneath.
+  **below the input** (not above it), and a primary `Comment` button right-aligned
+  beneath that.
 
-Note the composer toolbar is a **subset** of the New task dialog's — no text colour,
-image, or video.
+The composer toolbar is a **subset** of the New task dialog's: bold, italic,
+underline, bullet list, then link, file, emoji. No text colour, image, or video.
 
 ### Sidebar
 
-A single card, a stack of labelled fields. Label small and muted above the value.
+A single card. Each field is a `<dl>` — a muted `<dt>` label above a `<dd>` value.
 
 | Field | Value | Shown when |
 | --- | --- | --- |
@@ -104,10 +127,16 @@ Extends the existing `tasks` module.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| `GET` | `/tasks/:id` | Full detail — task, assignee, completedBy, associatedTo, activity, comments. |
+| `GET` | `/tasks/:id?kind=` | Full detail — task, assignee, completedBy, associatedTo, activity, comments. `kind=COMMENTED` backs the unchecked `Show all activity` state. |
 | `POST` | `/tasks/:id/comments` | Add a comment; writes the comment and its activity row. |
+| `PATCH` | `/tasks/:id` | Edit — backs the overflow menu's `Edit`. Same field set as create. |
+| `DELETE` | `/tasks/:id` | Delete — backs the overflow menu's `Delete`. |
 
 `POST /tasks/:id/complete` and `/incomplete` already exist and gain activity writes.
+
+`Edit` reuses the New task dialog from the list page, populated from the task, rather
+than a second form implementation. `Delete` is confirmed before it fires and returns
+to the list page.
 
 `GET /tasks/:id` returns 404 for an unknown id; the page renders Next.js `notFound()`.
 
@@ -122,6 +151,7 @@ observed order.
 app/[locale]/tasks/[id]/page.tsx     route, data fetching, notFound handling
 src/components/tasks/
   task-detail-header.tsx             back link, status glyph, title, actions
+  task-actions-menu.tsx              the ⋯ overflow: Edit, Delete
   task-activity-feed.tsx             timeline + Show all activity toggle
   task-comment-composer.tsx          composer + Comment button
   task-detail-sidebar.tsx            the field stack
@@ -133,26 +163,32 @@ toolbar, rather than a second editor implementation.
 Relative timestamps reuse `src/shared/relative-time.ts`, which already exists and backs
 the company feed's `3mo ago` rendering.
 
-## Open questions — must be resolved against the live page
+## Confirmed behaviours
 
-1. **`Show all activity` semantics.** Assumed: checked shows system events and
-   comments; unchecked shows comments only. The label supports this reading, but it was
-   never toggled during extraction. If wrong, only the filter predicate changes.
-2. **The `⋯` overflow menu.** Its contents were never opened. Assumed: `Edit` and
-   `Delete` for a task the current user created. Until confirmed, the button renders
-   with `Edit` only — deleting is destructive and is not being guessed at.
+Both previously-open questions were resolved by driving the live page.
 
-Both are isolated: neither changes the data model or the page structure.
+1. **`Show all activity`** is a server-side filter, not a client-side toggle. The
+   source submits it as `q[actionable_type_eq]` against the same route, re-rendering
+   only the feed. Checked (the default) sends an empty value and returns every
+   activity kind; unchecked sends `Comment` and returns comments only. Our
+   equivalent: a `kind` query parameter on the detail request, defaulting to all.
+
+2. **The `⋯` overflow menu** contains `Edit`, a divider, then `Delete` in the danger
+   colour, guarded by a confirm. Documented in "Overflow menu" above.
+
+`Associated to` was confirmed absent on a plain task and present on the workflow
+task, so it is workflow-only as specified.
 
 ## Testing
 
 - Server unit tests for the detail service: 404 on unknown id, activity ordering,
   activity written on complete / reopen / comment, comment creation returning the
-  updated feed.
+  updated feed, the `kind` filter returning comments only, and edit / delete.
 - Playwright e2e: open a task from the list, see description, sidebar fields, and
   activity; post a comment and see it in the feed and the list row's count; complete
   from the detail page and see the status glyph, the action button, and `Completed at`
-  all change.
+  all change; toggle `Show all activity` and see system entries disappear; edit a task
+  and see the change; delete a task and land back on the list without it.
 - Both light and dark mode verified before this is called done.
 
 ## Seed data
