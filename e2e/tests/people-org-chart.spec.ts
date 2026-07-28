@@ -73,3 +73,25 @@ test('People tab opens at a legible scale rather than zoomed out to fit the whol
   const root = innermostNode(page, 'Kostiantyn Abramenkov');
   await expect(root).toBeVisible();
 });
+
+test.describe('collapse control real click', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('a real mouse click on a person node collapse control collapses and re-expands its subtree', async ({ page }) => {
+    const managerNode = innermostNode(page, 'Kostiantyn Abramenkov');
+    await expect(managerNode).toBeVisible();
+
+    const reportNode = innermostNode(page, 'Andrii Kukuruza');
+    await expect(reportNode).toBeVisible();
+
+    const collapseButton = managerNode.getByRole('button', { name: /Collapse Kostiantyn Abramenkov's team/ });
+    await collapseButton.click();
+
+    await expect(reportNode).toBeHidden();
+
+    const expandButton = managerNode.getByRole('button', { name: /Expand Kostiantyn Abramenkov's team/ });
+    await expandButton.click();
+
+    await expect(reportNode).toBeVisible();
+  });
+});

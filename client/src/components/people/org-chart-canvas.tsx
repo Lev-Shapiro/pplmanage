@@ -21,6 +21,8 @@ const FIT_MARGIN = 0.92;
 const WHEEL_ZOOM_SENSITIVITY = 0.0015;
 const BUTTON_ZOOM_STEP = 1.2;
 const TOP_INSET = 48;
+const INTERACTIVE_NODE_SELECTOR =
+  'button, a[href], input, select, textarea, [role="button"], [role="link"], [contenteditable="true"], [tabindex]:not([tabindex^="-"])';
 
 interface CanvasTransform {
   scale: number;
@@ -184,6 +186,7 @@ export const OrgChartCanvas = forwardRef<OrgChartCanvasHandle, OrgChartCanvasPro
   const handlePointerDown = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
       if (event.button !== 0) return;
+      if (event.target instanceof Element && event.target.closest(INTERACTIVE_NODE_SELECTOR)) return;
       panRef.current = {
         pointerId: event.pointerId,
         startX: event.clientX,
