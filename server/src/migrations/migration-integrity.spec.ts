@@ -71,7 +71,6 @@ describe('20260726180750_home_dashboard_models', () => {
       expect.arrayContaining([
         'id',
         'fullName',
-        'jobTitle',
         'avatarUrl',
         'hireDate',
         'isCurrentUser',
@@ -155,5 +154,52 @@ describe('20260726180750_home_dashboard_models', () => {
     expect(await tableColumns('CompanyLink')).toEqual(
       expect.arrayContaining(['id', 'label', 'url', 'sortOrder']),
     );
+  });
+});
+
+describe('20260727142718_calendar_models', () => {
+  it.each([
+    'Position',
+    'Department',
+    'Division',
+    'Location',
+    'Team',
+    'PublicHoliday',
+    'CompanyEvent',
+  ])('%s table exists', async (table) => {
+    expect(await tableExists(table)).toBe(true);
+  });
+
+  it('Department carries the self-referencing parent column', async () => {
+    expect(await tableColumns('Department')).toEqual(
+      expect.arrayContaining(['id', 'name', 'parentId', 'sortOrder']),
+    );
+  });
+
+  it('PublicHoliday has its columns', async () => {
+    expect(await tableColumns('PublicHoliday')).toEqual(
+      expect.arrayContaining(['id', 'name', 'date', 'country', 'locationId']),
+    );
+  });
+
+  it('CompanyEvent has its columns', async () => {
+    expect(await tableColumns('CompanyEvent')).toEqual(
+      expect.arrayContaining(['id', 'title', 'date']),
+    );
+  });
+
+  it('Employee gained birthDate and org foreign keys and lost jobTitle', async () => {
+    const columns = await tableColumns('Employee');
+    expect(columns).toEqual(
+      expect.arrayContaining([
+        'birthDate',
+        'positionId',
+        'departmentId',
+        'divisionId',
+        'locationId',
+        'teamId',
+      ]),
+    );
+    expect(columns).not.toContain('jobTitle');
   });
 });

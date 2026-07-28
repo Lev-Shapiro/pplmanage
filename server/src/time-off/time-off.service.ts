@@ -28,7 +28,7 @@ export class TimeOffService {
         startDate: { lte: target },
         endDate: { gte: target },
       },
-      include: { employee: true, leaveType: true },
+      include: { employee: { include: { position: true } }, leaveType: true },
     });
 
     return requests.map((request) => ({

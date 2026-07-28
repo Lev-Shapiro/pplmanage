@@ -16,7 +16,7 @@ describe('TimeOffService', () => {
   const currentEmployee = {
     id: 'employee-1',
     fullName: 'Lev Shapiro',
-    jobTitle: 'Software Engineer',
+    position: { name: 'Software Engineer' },
     avatarUrl: null,
   };
 
@@ -53,13 +53,13 @@ describe('TimeOffService', () => {
     const sofia = {
       id: 'employee-sofia',
       fullName: 'Sofia Rossi',
-      jobTitle: 'Project Manager',
+      position: { name: 'Project Manager' },
       avatarUrl: null,
     };
     const daniel = {
       id: 'employee-daniel',
       fullName: 'Daniel Weber',
-      jobTitle: 'Backend Engineer',
+      position: { name: 'Backend Engineer' },
       avatarUrl: null,
     };
     const paidLeave = {

@@ -31,40 +31,117 @@ function daysAgo(days: number): Date {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 }
 
+function monthDayInCurrentMonth(day: number, year: number): Date {
+  const now = new Date();
+  return new Date(Date.UTC(year, now.getUTCMonth(), day));
+}
+
+function monthDayInYear(monthDay: string, year: number): Date {
+  const [month, day] = monthDay.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day));
+}
+
+const positions = [
+  'Software Engineer',
+  'Head of HR',
+  'Backend Engineer',
+  'Project Manager',
+  'QA Engineer',
+];
+
+const divisions = ['RnD', 'Operations'];
+const locations = ['Kyiv', 'Warsaw', 'Remote'];
+const teams = ['Platform', 'People Ops'];
+
+const departments = [
+  { name: 'Engineering', parent: null as string | null },
+  { name: 'Frontend', parent: 'Engineering' as string | null },
+  { name: 'Backend', parent: 'Engineering' as string | null },
+  { name: 'Administrative', parent: null as string | null },
+];
+
+const publicHolidays = [
+  {
+    name: 'Constitution Day',
+    country: 'Ukraine',
+    location: 'Kyiv',
+    monthDay: '06-28',
+  },
+  {
+    name: 'Independence Day',
+    country: 'Ukraine',
+    location: 'Kyiv',
+    monthDay: '08-24',
+  },
+  {
+    name: 'Constitution Day',
+    country: 'Poland',
+    location: 'Warsaw',
+    monthDay: '05-03',
+  },
+];
+
+const companyEvents = [{ title: 'All-hands', monthDay: '07-15' }];
+
 const employees = [
   {
     fullName: 'Lev Shapiro',
-    jobTitle: 'Software Engineer',
+    position: 'Software Engineer',
+    department: 'Backend',
+    division: 'RnD',
+    location: 'Kyiv',
+    team: 'Platform',
     avatarUrl: null,
     hireDate: utcDate('2024-03-18'),
+    birthDate: utcDate('1995-07-13'),
     isCurrentUser: true,
   },
   {
     fullName: 'Olena Petrenko',
-    jobTitle: 'Head of HR',
+    position: 'Head of HR',
+    department: 'Administrative',
+    division: 'Operations',
+    location: 'Warsaw',
+    team: 'People Ops',
     avatarUrl: null,
-    hireDate: utcDate('2021-09-06'),
+    hireDate: monthDayInCurrentMonth(6, 2019),
+    birthDate: utcDate('1988-09-06'),
     isCurrentUser: false,
   },
   {
     fullName: 'Daniel Weber',
-    jobTitle: 'Backend Engineer',
+    position: 'Backend Engineer',
+    department: 'Backend',
+    division: 'RnD',
+    location: 'Kyiv',
+    team: 'Platform',
     avatarUrl: null,
     hireDate: utcDate('2023-07-14'),
+    birthDate: monthDayInCurrentMonth(15, 1992),
     isCurrentUser: false,
   },
   {
     fullName: 'Sofia Rossi',
-    jobTitle: 'Project Manager',
+    position: 'Project Manager',
+    department: 'Frontend',
+    division: 'RnD',
+    location: 'Kyiv',
+    team: 'Platform',
     avatarUrl: null,
     hireDate: utcDate('2022-11-02'),
+    birthDate: utcDate('1993-11-02'),
     isCurrentUser: false,
   },
   {
     fullName: 'Iryna Bondar',
-    jobTitle: 'QA Engineer',
+    position: 'QA Engineer',
+    department: 'Frontend',
+    division: 'Operations',
+    location: 'Remote',
+    team: 'People Ops',
     avatarUrl: null,
     hireDate: utcDate('2025-01-20'),
+    birthDate: utcDate('1997-01-20'),
     isCurrentUser: false,
   },
 ];
@@ -160,15 +237,180 @@ const companyLinks = [
   },
 ];
 
-async function seedEmployees() {
+interface OrgIds {
+  positionIds: Map<string, string>;
+  departmentIds: Map<string, string>;
+  divisionIds: Map<string, string>;
+  locationIds: Map<string, string>;
+  teamIds: Map<string, string>;
+}
+
+async function seedOrgUnits(): Promise<OrgIds> {
+  const positionIds = new Map<string, string>();
+  for (const [index, name] of positions.entries()) {
+    const record = await prisma.position.upsert({
+      where: { name },
+      update: { sortOrder: index },
+      create: { name, sortOrder: index },
+    });
+    positionIds.set(record.name, record.id);
+  }
+
+  const divisionIds = new Map<string, string>();
+  for (const [index, name] of divisions.entries()) {
+    const record = await prisma.division.upsert({
+      where: { name },
+      update: { sortOrder: index },
+      create: { name, sortOrder: index },
+    });
+    divisionIds.set(record.name, record.id);
+  }
+
+  const locationIds = new Map<string, string>();
+  for (const [index, name] of locations.entries()) {
+    const record = await prisma.location.upsert({
+      where: { name },
+      update: { sortOrder: index },
+      create: { name, sortOrder: index },
+    });
+    locationIds.set(record.name, record.id);
+  }
+
+  const teamIds = new Map<string, string>();
+  for (const [index, name] of teams.entries()) {
+    const record = await prisma.team.upsert({
+      where: { name },
+      update: { sortOrder: index },
+      create: { name, sortOrder: index },
+    });
+    teamIds.set(record.name, record.id);
+  }
+
+  const departmentIds = new Map<string, string>();
+  for (const [index, department] of departments.entries()) {
+    const parentId = department.parent
+      ? (departmentIds.get(department.parent) ?? null)
+      : null;
+    const existing = await prisma.department.findFirst({
+      where: { name: department.name },
+    });
+
+    if (existing) {
+      await prisma.department.update({
+        where: { id: existing.id },
+        data: { parentId, sortOrder: index },
+      });
+      departmentIds.set(department.name, existing.id);
+      continue;
+    }
+
+    const record = await prisma.department.create({
+      data: { name: department.name, parentId, sortOrder: index },
+    });
+    departmentIds.set(record.name, record.id);
+  }
+
+  return { positionIds, departmentIds, divisionIds, locationIds, teamIds };
+}
+
+async function seedPublicHolidays(locationIds: Map<string, string>) {
+  const currentYear = todayUtc().getUTCFullYear();
+
+  for (const holiday of publicHolidays) {
+    const date = monthDayInYear(holiday.monthDay, currentYear);
+    const locationId = locationIds.get(holiday.location) ?? null;
+    const existing = await prisma.publicHoliday.findFirst({
+      where: { name: holiday.name, country: holiday.country },
+    });
+
+    if (existing) {
+      await prisma.publicHoliday.update({
+        where: { id: existing.id },
+        data: { date, locationId },
+      });
+      continue;
+    }
+
+    await prisma.publicHoliday.create({
+      data: { name: holiday.name, country: holiday.country, date, locationId },
+    });
+  }
+
+  const currentMonthHolidayName = 'Team Culture Day';
+  const currentMonthDate = monthDayInCurrentMonth(20, currentYear);
+  const kyivLocationId = locationIds.get('Kyiv') ?? null;
+  const existingCurrentMonthHoliday = await prisma.publicHoliday.findFirst({
+    where: { name: currentMonthHolidayName },
+  });
+
+  if (existingCurrentMonthHoliday) {
+    await prisma.publicHoliday.update({
+      where: { id: existingCurrentMonthHoliday.id },
+      data: { date: currentMonthDate, locationId: kyivLocationId },
+    });
+    return;
+  }
+
+  await prisma.publicHoliday.create({
+    data: {
+      name: currentMonthHolidayName,
+      country: 'Ukraine',
+      date: currentMonthDate,
+      locationId: kyivLocationId,
+    },
+  });
+}
+
+async function seedCompanyEvents() {
+  const currentYear = todayUtc().getUTCFullYear();
+
+  for (const event of companyEvents) {
+    const date = monthDayInYear(event.monthDay, currentYear);
+    const existing = await prisma.companyEvent.findFirst({
+      where: { title: event.title },
+    });
+
+    if (existing) {
+      await prisma.companyEvent.update({
+        where: { id: existing.id },
+        data: { date },
+      });
+      continue;
+    }
+
+    await prisma.companyEvent.create({ data: { title: event.title, date } });
+  }
+}
+
+async function seedEmployees(orgIds: OrgIds) {
   const byName = new Map<string, string>();
 
   for (const employee of employees) {
     const existing = await prisma.employee.findFirst({
       where: { fullName: employee.fullName },
     });
-    const record =
-      existing ?? (await prisma.employee.create({ data: employee }));
+    const data = {
+      fullName: employee.fullName,
+      avatarUrl: employee.avatarUrl,
+      hireDate: employee.hireDate,
+      birthDate: employee.birthDate,
+      isCurrentUser: employee.isCurrentUser,
+      positionId: orgIds.positionIds.get(employee.position)!,
+      departmentId: orgIds.departmentIds.get(employee.department)!,
+      divisionId: orgIds.divisionIds.get(employee.division)!,
+      locationId: orgIds.locationIds.get(employee.location)!,
+      teamId: orgIds.teamIds.get(employee.team)!,
+    };
+    if (existing) {
+      const record = await prisma.employee.update({
+        where: { id: existing.id },
+        data,
+      });
+      byName.set(record.fullName, record.id);
+      continue;
+    }
+
+    const record = await prisma.employee.create({ data });
     byName.set(record.fullName, record.id);
   }
 
@@ -241,6 +483,55 @@ async function seedLeaveRequest(
   });
 }
 
+async function upsertLeaveRequest(data: {
+  employeeId: string;
+  leaveTypeId: string;
+  startDate: Date;
+  endDate: Date;
+  status: 'PENDING' | 'APPROVED' | 'DECLINED';
+}) {
+  const existing = await prisma.leaveRequest.findFirst({
+    where: {
+      employeeId: data.employeeId,
+      leaveTypeId: data.leaveTypeId,
+      status: data.status,
+    },
+  });
+
+  if (existing) {
+    await prisma.leaveRequest.update({
+      where: { id: existing.id },
+      data: { startDate: data.startDate, endDate: data.endDate },
+    });
+    return;
+  }
+
+  await prisma.leaveRequest.create({ data });
+}
+
+async function seedAdditionalLeaveRequests(
+  employeeIds: Map<string, string>,
+  leaveTypeIds: Map<string, string>,
+) {
+  const today = todayUtc();
+
+  await upsertLeaveRequest({
+    employeeId: employeeIds.get('Daniel Weber')!,
+    leaveTypeId: leaveTypeIds.get('sick-leave')!,
+    startDate: addDays(today, 3),
+    endDate: addDays(today, 4),
+    status: 'PENDING',
+  });
+
+  await upsertLeaveRequest({
+    employeeId: employeeIds.get('Iryna Bondar')!,
+    leaveTypeId: leaveTypeIds.get('unpaid-leave')!,
+    startDate: addDays(today, -20),
+    endDate: addDays(today, 25),
+    status: 'APPROVED',
+  });
+}
+
 async function seedPosts(employeeIds: Map<string, string>) {
   const authorId = employeeIds.get('Olena Petrenko')!;
   const byTitle = new Map<string, string>();
@@ -249,8 +540,17 @@ async function seedPosts(employeeIds: Map<string, string>) {
     const existing = await prisma.post.findFirst({
       where: { title: post.title },
     });
-    const record =
-      existing ?? (await prisma.post.create({ data: { ...post, authorId } }));
+
+    if (existing) {
+      const record = await prisma.post.update({
+        where: { id: existing.id },
+        data: { ...post, authorId },
+      });
+      byTitle.set(record.title, record.id);
+      continue;
+    }
+
+    const record = await prisma.post.create({ data: { ...post, authorId } });
     byTitle.set(record.title, record.id);
   }
 
@@ -291,10 +591,14 @@ async function seedCompanyLinks() {
 }
 
 async function main() {
-  const employeeIds = await seedEmployees();
+  const orgIds = await seedOrgUnits();
+  await seedPublicHolidays(orgIds.locationIds);
+  await seedCompanyEvents();
+  const employeeIds = await seedEmployees(orgIds);
   const leaveTypeIds = await seedLeaveTypes();
   await seedBalances(employeeIds, leaveTypeIds);
   await seedLeaveRequest(employeeIds, leaveTypeIds);
+  await seedAdditionalLeaveRequests(employeeIds, leaveTypeIds);
   const postIds = await seedPosts(employeeIds);
   await seedReactions(employeeIds, postIds);
   await seedCompanyLinks();

@@ -14,20 +14,20 @@ describe('PostsService', () => {
   const currentEmployee = {
     id: 'employee-1',
     fullName: 'Lev Shapiro',
-    jobTitle: 'Software Engineer',
     avatarUrl: null,
+    position: { name: 'Software Engineer' },
   };
   const olena = {
     id: 'employee-olena',
     fullName: 'Olena Petrenko',
-    jobTitle: 'Head of HR',
     avatarUrl: null,
+    position: { name: 'Head of HR' },
   };
   const daniel = {
     id: 'employee-daniel',
     fullName: 'Daniel Weber',
-    jobTitle: 'Backend Engineer',
     avatarUrl: null,
+    position: { name: 'Backend Engineer' },
   };
 
   beforeEach(async () => {
@@ -59,24 +59,31 @@ describe('PostsService', () => {
 
   describe('findAll', () => {
     it('aggregates reactions per emoji and flags whether the current user reacted', async () => {
-      prisma.post.findMany.mockResolvedValue([
-        {
-          id: 'post-1',
-          title: 'Welcome to the new Home page',
-          bodyHtml: '<p>Welcome!</p>',
-          publishedAt: new Date('2026-06-01'),
-          author: olena,
-          reactions: [
-            { id: 'reaction-1', emoji: '🎉', employeeId: daniel.id },
-            { id: 'reaction-2', emoji: '🎉', employeeId: currentEmployee.id },
-            { id: 'reaction-3', emoji: '👍', employeeId: daniel.id },
-          ],
-        },
-      ]);
+      prisma.post.findMany.mockImplementation(
+        (args: {
+          include?: { author?: { include?: { position?: boolean } } };
+        }) => [
+          {
+            id: 'post-1',
+            title: 'Welcome to the new Home page',
+            bodyHtml: '<p>Welcome!</p>',
+            publishedAt: new Date('2026-06-01'),
+            author: args?.include?.author?.include?.position
+              ? olena
+              : { ...olena, position: undefined },
+            reactions: [
+              { id: 'reaction-1', emoji: '🎉', employeeId: daniel.id },
+              { id: 'reaction-2', emoji: '🎉', employeeId: currentEmployee.id },
+              { id: 'reaction-3', emoji: '👍', employeeId: daniel.id },
+            ],
+          },
+        ],
+      );
 
       const result = await service.findAll();
 
       expect(result).toHaveLength(1);
+      expect(result[0].author.jobTitle).toBe('Head of HR');
       expect(result[0].reactions).toEqual(
         expect.arrayContaining([
           { emoji: '🎉', count: 2, reactedByMe: true },

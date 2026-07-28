@@ -38,6 +38,7 @@ describe('EmployeesService', () => {
 
       expect(prisma.employee.findMany).toHaveBeenCalledWith({
         where: { fullName: { contains: 'SOF', mode: 'insensitive' } },
+        include: { position: true },
         orderBy: { fullName: 'asc' },
         take: 20,
       });
