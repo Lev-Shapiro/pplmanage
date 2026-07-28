@@ -24,6 +24,11 @@
   --tone-slate: #64748b;
   --tone-yellow: var(--primary);
 
+  --holiday: rgba(82, 226, 140, 0.25);
+  --holiday-icon: #2bd060;
+  --today: #498bf7;
+  --event: #f8eed9;
+
   --shadow-card-value: 0 1px 4px rgba(9, 8, 61, 0.08);
 }
 
@@ -51,6 +56,11 @@
   --color-tone-slate: var(--tone-slate);
   --color-tone-yellow: var(--tone-yellow);
 
+  --color-holiday: var(--holiday);
+  --color-holiday-icon: var(--holiday-icon);
+  --color-today: var(--today);
+  --color-event: var(--event);
+
   --font-sans: var(--font-inter);
 
   --shadow-card: var(--shadow-card-value);
@@ -70,6 +80,11 @@
   --field: #0e1626;
   --icon-box: #1a2740;
   --header: #0e1729;
+
+  --holiday: rgba(82, 226, 140, 0.18);
+  --holiday-icon: #3ddc7a;
+  --today: #4a78f0;
+  --event: rgba(248, 238, 217, 0.14);
 
   --shadow-card-value: 0 1px 4px rgba(0, 0, 0, 0.4);
 }

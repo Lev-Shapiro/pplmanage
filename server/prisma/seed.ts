@@ -13,6 +13,10 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg(new Pool({ connectionString })),
 });
 
+function utcDate(value: string): Date {
+  return new Date(`${value}T00:00:00.000Z`);
+}
+
 function todayUtc(): Date {
   const now = new Date();
   return new Date(
@@ -27,6 +31,39 @@ function addDays(date: Date, days: number): Date {
 function daysAgo(days: number): Date {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 }
+
+function monthDayInCurrentMonth(day: number, year: number): Date {
+  const now = new Date();
+  return new Date(Date.UTC(year, now.getUTCMonth(), day));
+}
+
+function monthDayInYear(monthDay: string, year: number): Date {
+  const [month, day] = monthDay.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day));
+}
+
+const publicHolidays = [
+  {
+    name: 'Constitution Day',
+    country: 'Ukraine',
+    location: 'Kyiv',
+    monthDay: '06-28',
+  },
+  {
+    name: 'Independence Day',
+    country: 'Ukraine',
+    location: 'Kyiv',
+    monthDay: '08-24',
+  },
+  {
+    name: 'Constitution Day',
+    country: 'Poland',
+    location: 'EU',
+    monthDay: '05-03',
+  },
+];
+
+const companyEvents = [{ title: 'All-hands', monthDay: '07-15' }];
 
 const leaveTypes = [
   {
@@ -91,6 +128,100 @@ const posts = [
   },
 ];
 
+const tasks = [
+  {
+    title: 'Submit Q3 budget review',
+    descriptionHtml:
+      '<p>Walk finance through the Q3 numbers before the deadline.</p>',
+    type: 'TASK' as const,
+    startsOn: utcDate('2026-07-24'),
+    dueOn: utcDate('2026-07-31'),
+    assignee: 'Lev Shapiro',
+    creator: 'Alina Uzhva',
+    completedAt: null as Date | null,
+    completedBy: null as string | null,
+    associatedTo: null as string | null,
+    comments: [
+      {
+        author: 'Alina Uzhva',
+        body: 'Numbers look solid, just double check travel spend.',
+        createdAt: new Date('2026-07-25T09:00:00Z'),
+      },
+      {
+        author: 'Aliona Litvinova',
+        body: 'Added the engineering cost breakdown to the doc.',
+        createdAt: new Date('2026-07-25T10:00:00Z'),
+      },
+    ],
+  },
+  {
+    title: 'Update onboarding checklist',
+    descriptionHtml:
+      '<p>Add the new laptop setup steps for engineering hires.</p>',
+    type: 'TASK' as const,
+    startsOn: utcDate('2026-07-20'),
+    dueOn: null as Date | null,
+    assignee: 'Lev Shapiro',
+    creator: 'Anna Kovaleshchenko',
+    completedAt: null as Date | null,
+    completedBy: null as string | null,
+    associatedTo: null as string | null,
+    comments: [],
+  },
+  {
+    title: 'Complete security training',
+    descriptionHtml: '<p>Finish the annual security awareness course.</p>',
+    type: 'WORKFLOW' as const,
+    startsOn: utcDate('2026-07-22'),
+    dueOn: utcDate('2026-08-07'),
+    assignee: 'Lev Shapiro',
+    creator: 'Anna Kovaleshchenko',
+    completedAt: null as Date | null,
+    completedBy: null as string | null,
+    associatedTo: 'Alina Uzhva' as string | null,
+    comments: [
+      {
+        author: 'Anna Kovaleshchenko',
+        body: 'Reminder: the course closes at the end of the month.',
+        createdAt: new Date('2026-07-25T09:00:00Z'),
+      },
+    ],
+  },
+  {
+    title: 'Renew NDA with Acme Corp',
+    descriptionHtml: '<p>Countersign the renewed agreement and file it.</p>',
+    type: 'TASK' as const,
+    startsOn: utcDate('2026-07-01'),
+    dueOn: utcDate('2026-07-10'),
+    assignee: 'Lev Shapiro',
+    creator: 'Alina Uzhva',
+    completedAt: new Date('2026-07-15T10:00:00Z') as Date | null,
+    completedBy: 'Lev Shapiro' as string | null,
+    associatedTo: null as string | null,
+    comments: [
+      {
+        author: 'Alina Uzhva',
+        body: 'Countersigned copy is filed in the shared drive.',
+        createdAt: new Date('2026-07-12T09:00:00Z'),
+      },
+    ],
+  },
+  {
+    title: 'Prepare handover notes',
+    descriptionHtml:
+      '<p>Document the deployment runbook before the transfer.</p>',
+    type: 'TASK' as const,
+    startsOn: utcDate('2026-07-23'),
+    dueOn: utcDate('2026-08-03'),
+    assignee: 'Alina Uzhva',
+    creator: 'Lev Shapiro',
+    completedAt: null as Date | null,
+    completedBy: null as string | null,
+    associatedTo: null as string | null,
+    comments: [],
+  },
+];
+
 const companyLinks = [
   {
     label: 'Website Global Cloud',
@@ -119,23 +250,103 @@ const companyLinks = [
   },
 ];
 
-async function loadHomeDashboardEmployeeIds() {
-  const fullNames = [
-    'Lev Shapiro',
-    'Alina Uzhva',
-    'Anna Kovaleshchenko',
-    'Aliona Litvinova',
-  ];
+const fixtureEmployeeBirthDates = new Map<string, Date>([
+  ['Lev Shapiro', utcDate('1995-07-13')],
+  ['Alina Uzhva', utcDate('1993-11-02')],
+  ['Anna Kovaleshchenko', utcDate('1988-09-06')],
+  ['Aliona Litvinova', monthDayInCurrentMonth(15, 1992)],
+  ['Anastasiia Chyhrynova', utcDate('1997-01-20')],
+]);
+
+async function loadFixtureEmployeeIds() {
   const byName = new Map<string, string>();
 
-  for (const fullName of fullNames) {
+  for (const [fullName, birthDate] of fixtureEmployeeBirthDates) {
     const employee = await prisma.employee.findFirstOrThrow({
       where: { fullName },
+    });
+    await prisma.employee.update({
+      where: { id: employee.id },
+      data: { birthDate },
     });
     byName.set(fullName, employee.id);
   }
 
   return byName;
+}
+
+async function loadLocationIds() {
+  const locations = await prisma.location.findMany();
+  return new Map(locations.map((location) => [location.name, location.id]));
+}
+
+async function seedPublicHolidays(locationIds: Map<string, string>) {
+  const currentYear = todayUtc().getUTCFullYear();
+
+  for (const holiday of publicHolidays) {
+    const date = monthDayInYear(holiday.monthDay, currentYear);
+    const locationId = locationIds.get(holiday.location) ?? null;
+    const existing = await prisma.publicHoliday.findFirst({
+      where: { name: holiday.name, country: holiday.country },
+    });
+
+    if (existing) {
+      await prisma.publicHoliday.update({
+        where: { id: existing.id },
+        data: { date, locationId },
+      });
+      continue;
+    }
+
+    await prisma.publicHoliday.create({
+      data: { name: holiday.name, country: holiday.country, date, locationId },
+    });
+  }
+
+  const currentMonthHolidayName = 'Team Culture Day';
+  const currentMonthDate = monthDayInCurrentMonth(20, currentYear);
+  const kyivLocationId = locationIds.get('Kyiv') ?? null;
+  const existingCurrentMonthHoliday = await prisma.publicHoliday.findFirst({
+    where: { name: currentMonthHolidayName },
+  });
+
+  if (existingCurrentMonthHoliday) {
+    await prisma.publicHoliday.update({
+      where: { id: existingCurrentMonthHoliday.id },
+      data: { date: currentMonthDate, locationId: kyivLocationId },
+    });
+    return;
+  }
+
+  await prisma.publicHoliday.create({
+    data: {
+      name: currentMonthHolidayName,
+      country: 'Ukraine',
+      date: currentMonthDate,
+      locationId: kyivLocationId,
+    },
+  });
+}
+
+async function seedCompanyEvents() {
+  const currentYear = todayUtc().getUTCFullYear();
+
+  for (const event of companyEvents) {
+    const date = monthDayInYear(event.monthDay, currentYear);
+    const existing = await prisma.companyEvent.findFirst({
+      where: { title: event.title },
+    });
+
+    if (existing) {
+      await prisma.companyEvent.update({
+        where: { id: existing.id },
+        data: { date },
+      });
+      continue;
+    }
+
+    await prisma.companyEvent.create({ data: { title: event.title, date } });
+  }
 }
 
 async function seedLeaveTypes() {
@@ -204,6 +415,55 @@ async function seedLeaveRequest(
   });
 }
 
+async function upsertLeaveRequest(data: {
+  employeeId: string;
+  leaveTypeId: string;
+  startDate: Date;
+  endDate: Date;
+  status: 'PENDING' | 'APPROVED' | 'DECLINED';
+}) {
+  const existing = await prisma.leaveRequest.findFirst({
+    where: {
+      employeeId: data.employeeId,
+      leaveTypeId: data.leaveTypeId,
+      status: data.status,
+    },
+  });
+
+  if (existing) {
+    await prisma.leaveRequest.update({
+      where: { id: existing.id },
+      data: { startDate: data.startDate, endDate: data.endDate },
+    });
+    return;
+  }
+
+  await prisma.leaveRequest.create({ data });
+}
+
+async function seedAdditionalLeaveRequests(
+  employeeIds: Map<string, string>,
+  leaveTypeIds: Map<string, string>,
+) {
+  const today = todayUtc();
+
+  await upsertLeaveRequest({
+    employeeId: employeeIds.get('Aliona Litvinova')!,
+    leaveTypeId: leaveTypeIds.get('sick-leave')!,
+    startDate: addDays(today, 3),
+    endDate: addDays(today, 4),
+    status: 'PENDING',
+  });
+
+  await upsertLeaveRequest({
+    employeeId: employeeIds.get('Anastasiia Chyhrynova')!,
+    leaveTypeId: leaveTypeIds.get('unpaid-leave')!,
+    startDate: addDays(today, -20),
+    endDate: addDays(today, 25),
+    status: 'APPROVED',
+  });
+}
+
 async function seedPosts(employeeIds: Map<string, string>) {
   const authorId = employeeIds.get('Anna Kovaleshchenko')!;
   const byTitle = new Map<string, string>();
@@ -212,8 +472,17 @@ async function seedPosts(employeeIds: Map<string, string>) {
     const existing = await prisma.post.findFirst({
       where: { title: post.title },
     });
-    const record =
-      existing ?? (await prisma.post.create({ data: { ...post, authorId } }));
+
+    if (existing) {
+      const record = await prisma.post.update({
+        where: { id: existing.id },
+        data: { ...post, authorId },
+      });
+      byTitle.set(record.title, record.id);
+      continue;
+    }
+
+    const record = await prisma.post.create({ data: { ...post, authorId } });
     byTitle.set(record.title, record.id);
   }
 
@@ -253,15 +522,89 @@ async function seedCompanyLinks() {
   }
 }
 
+async function seedTasks(employeeIds: Map<string, string>) {
+  await prisma.taskActivity.deleteMany({});
+  await prisma.taskComment.deleteMany({});
+  await prisma.task.deleteMany({});
+
+  for (const task of tasks) {
+    const creatorId = employeeIds.get(task.creator)!;
+    const createdTask = await prisma.task.create({
+      data: {
+        title: task.title,
+        descriptionHtml: task.descriptionHtml,
+        type: task.type,
+        startsOn: task.startsOn,
+        dueOn: task.dueOn,
+        assigneeId: employeeIds.get(task.assignee)!,
+        creatorId,
+        completedAt: task.completedAt,
+        completedById: task.completedBy
+          ? employeeIds.get(task.completedBy)!
+          : null,
+        associatedToId: task.associatedTo
+          ? employeeIds.get(task.associatedTo)!
+          : null,
+      },
+    });
+
+    await prisma.taskActivity.create({
+      data: {
+        taskId: createdTask.id,
+        kind: 'CREATED',
+        actorId: creatorId,
+        createdAt: task.startsOn,
+      },
+    });
+
+    for (const comment of task.comments) {
+      const createdComment = await prisma.taskComment.create({
+        data: {
+          taskId: createdTask.id,
+          authorId: employeeIds.get(comment.author)!,
+          body: comment.body,
+          createdAt: comment.createdAt,
+        },
+      });
+
+      await prisma.taskActivity.create({
+        data: {
+          taskId: createdTask.id,
+          kind: 'COMMENTED',
+          actorId: employeeIds.get(comment.author)!,
+          commentId: createdComment.id,
+          createdAt: comment.createdAt,
+        },
+      });
+    }
+
+    if (task.completedAt) {
+      await prisma.taskActivity.create({
+        data: {
+          taskId: createdTask.id,
+          kind: 'COMPLETED',
+          actorId: task.completedBy ? employeeIds.get(task.completedBy)! : null,
+          createdAt: task.completedAt,
+        },
+      });
+    }
+  }
+}
+
 async function main() {
   await seedPeople(prisma);
-  const employeeIds = await loadHomeDashboardEmployeeIds();
+  const locationIds = await loadLocationIds();
+  await seedPublicHolidays(locationIds);
+  await seedCompanyEvents();
+  const employeeIds = await loadFixtureEmployeeIds();
   const leaveTypeIds = await seedLeaveTypes();
   await seedBalances(employeeIds, leaveTypeIds);
   await seedLeaveRequest(employeeIds, leaveTypeIds);
+  await seedAdditionalLeaveRequests(employeeIds, leaveTypeIds);
   const postIds = await seedPosts(employeeIds);
   await seedReactions(employeeIds, postIds);
   await seedCompanyLinks();
+  await seedTasks(employeeIds);
 
   console.log('Seed complete');
 }

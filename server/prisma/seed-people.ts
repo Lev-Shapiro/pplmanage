@@ -199,7 +199,6 @@ async function seedEmployees(
 
     const data = {
       fullName,
-      jobTitle: position,
       avatarUrl: null,
       hireDate: hireDateFromStartsOn(startsOn),
       isCurrentUser: id === CURRENT_USER_EMPLOYEE_ID,
@@ -263,6 +262,25 @@ async function seedTeams(prisma: PrismaClient, teams: RawTeam[]): Promise<void> 
   }
 }
 
+async function seedPrimaryTeams(prisma: PrismaClient, teams: RawTeam[]): Promise<void> {
+  const primaryTeamIdByEmployeeId = new Map<string, string>();
+
+  for (const [id, , , , memberIds] of teams) {
+    for (const employeeId of memberIds) {
+      if (!primaryTeamIdByEmployeeId.has(employeeId)) {
+        primaryTeamIdByEmployeeId.set(employeeId, id);
+      }
+    }
+  }
+
+  for (const [employeeId, teamId] of primaryTeamIdByEmployeeId) {
+    await prisma.employee.update({
+      where: { id: employeeId },
+      data: { teamId },
+    });
+  }
+}
+
 export async function seedPeople(prisma: PrismaClient): Promise<void> {
   const data = loadPeopleForceData();
 
@@ -304,4 +322,5 @@ export async function seedPeople(prisma: PrismaClient): Promise<void> {
 
   await seedDepartmentHeads(prisma, data.departments, rosterIds);
   await seedTeams(prisma, data.teams);
+  await seedPrimaryTeams(prisma, data.teams);
 }

@@ -59,6 +59,8 @@ services:
         # host port because the browser runs outside the compose network.
         NEXT_PUBLIC_API_URL: http://localhost:${API_PORT:?run via make app-up}
     init: true
+    environment:
+      SERVER_API_URL: http://server:4242
     logging:
       driver: json-file
       options:

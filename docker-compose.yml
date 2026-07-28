@@ -52,6 +52,7 @@ services:
       # on the host, outside the compose network, so it must be the published
       # host port — not the `server` service's internal DNS name.
       NEXT_PUBLIC_API_URL: http://localhost:4242
+      SERVER_API_URL: http://server:4242
     volumes:
       - ./client:/app
       - client_node_modules:/app/node_modules
