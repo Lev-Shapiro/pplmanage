@@ -8,6 +8,7 @@ import { ItemsModule } from './items/items.module';
 import { MeModule } from './me/me.module';
 import { PostsModule } from './posts/posts.module';
 import { PrismaModule } from './shared/database/prisma.module';
+import { TasksModule } from './tasks/tasks.module';
 import { TimeOffModule } from './time-off/time-off.module';
 
 @Module({
@@ -17,6 +18,7 @@ import { TimeOffModule } from './time-off/time-off.module';
     MeModule,
     EmployeesModule,
     TimeOffModule,
+    TasksModule,
     PostsModule,
     CompanyLinksModule,
     CalendarModule,

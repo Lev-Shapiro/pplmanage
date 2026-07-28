@@ -7,14 +7,18 @@ export interface DateFieldProps
   label: string;
   value: string;
   onChange: (value: string) => void;
+  hint?: string;
 }
 
-export function DateField({ id, label, value, onChange, className, ...props }: DateFieldProps) {
+export function DateField({ id, label, value, onChange, hint, className, ...props }: DateFieldProps) {
   return (
     <div className="flex w-full flex-col gap-1">
-      <label htmlFor={id} className="text-[12px] font-semibold text-muted">
-        {label}
-      </label>
+      <div className="flex items-center justify-between">
+        <label htmlFor={id} className="text-[12px] font-semibold text-muted">
+          {label}
+        </label>
+        {hint && <span className="text-[11px] text-muted">{hint}</span>}
+      </div>
       <input
         id={id}
         type="date"

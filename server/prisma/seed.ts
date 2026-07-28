@@ -209,6 +209,100 @@ const posts = [
   },
 ];
 
+const tasks = [
+  {
+    title: 'Submit Q3 budget review',
+    descriptionHtml:
+      '<p>Walk finance through the Q3 numbers before the deadline.</p>',
+    type: 'TASK' as const,
+    startsOn: utcDate('2026-07-24'),
+    dueOn: utcDate('2026-07-31'),
+    assignee: 'Lev Shapiro',
+    creator: 'Sofia Rossi',
+    completedAt: null as Date | null,
+    completedBy: null as string | null,
+    associatedTo: null as string | null,
+    comments: [
+      {
+        author: 'Sofia Rossi',
+        body: 'Numbers look solid, just double check travel spend.',
+        createdAt: new Date('2026-07-25T09:00:00Z'),
+      },
+      {
+        author: 'Daniel Weber',
+        body: 'Added the engineering cost breakdown to the doc.',
+        createdAt: new Date('2026-07-25T10:00:00Z'),
+      },
+    ],
+  },
+  {
+    title: 'Update onboarding checklist',
+    descriptionHtml:
+      '<p>Add the new laptop setup steps for engineering hires.</p>',
+    type: 'TASK' as const,
+    startsOn: utcDate('2026-07-20'),
+    dueOn: null as Date | null,
+    assignee: 'Lev Shapiro',
+    creator: 'Olena Petrenko',
+    completedAt: null as Date | null,
+    completedBy: null as string | null,
+    associatedTo: null as string | null,
+    comments: [],
+  },
+  {
+    title: 'Complete security training',
+    descriptionHtml: '<p>Finish the annual security awareness course.</p>',
+    type: 'WORKFLOW' as const,
+    startsOn: utcDate('2026-07-22'),
+    dueOn: utcDate('2026-08-07'),
+    assignee: 'Lev Shapiro',
+    creator: 'Olena Petrenko',
+    completedAt: null as Date | null,
+    completedBy: null as string | null,
+    associatedTo: 'Sofia Rossi' as string | null,
+    comments: [
+      {
+        author: 'Olena Petrenko',
+        body: 'Reminder: the course closes at the end of the month.',
+        createdAt: new Date('2026-07-25T09:00:00Z'),
+      },
+    ],
+  },
+  {
+    title: 'Renew NDA with Acme Corp',
+    descriptionHtml: '<p>Countersign the renewed agreement and file it.</p>',
+    type: 'TASK' as const,
+    startsOn: utcDate('2026-07-01'),
+    dueOn: utcDate('2026-07-10'),
+    assignee: 'Lev Shapiro',
+    creator: 'Sofia Rossi',
+    completedAt: new Date('2026-07-15T10:00:00Z') as Date | null,
+    completedBy: 'Lev Shapiro' as string | null,
+    associatedTo: null as string | null,
+    comments: [
+      {
+        author: 'Sofia Rossi',
+        body: 'Countersigned copy is filed in the shared drive.',
+        createdAt: new Date('2026-07-12T09:00:00Z'),
+      },
+    ],
+  },
+  {
+    title: 'Prepare handover notes',
+    descriptionHtml:
+      '<p>Document the deployment runbook before the transfer.</p>',
+    type: 'TASK' as const,
+    startsOn: utcDate('2026-07-23'),
+    dueOn: utcDate('2026-08-03'),
+    assignee: 'Sofia Rossi',
+    creator: 'Lev Shapiro',
+    completedAt: null as Date | null,
+    completedBy: null as string | null,
+    associatedTo: null as string | null,
+    comments: [],
+  },
+];
+
 const companyLinks = [
   {
     label: 'Website Global Cloud',
@@ -590,6 +684,75 @@ async function seedCompanyLinks() {
   }
 }
 
+async function seedTasks(employeeIds: Map<string, string>) {
+  await prisma.taskActivity.deleteMany({});
+  await prisma.taskComment.deleteMany({});
+  await prisma.task.deleteMany({});
+
+  for (const task of tasks) {
+    const creatorId = employeeIds.get(task.creator)!;
+    const createdTask = await prisma.task.create({
+      data: {
+        title: task.title,
+        descriptionHtml: task.descriptionHtml,
+        type: task.type,
+        startsOn: task.startsOn,
+        dueOn: task.dueOn,
+        assigneeId: employeeIds.get(task.assignee)!,
+        creatorId,
+        completedAt: task.completedAt,
+        completedById: task.completedBy
+          ? employeeIds.get(task.completedBy)!
+          : null,
+        associatedToId: task.associatedTo
+          ? employeeIds.get(task.associatedTo)!
+          : null,
+      },
+    });
+
+    await prisma.taskActivity.create({
+      data: {
+        taskId: createdTask.id,
+        kind: 'CREATED',
+        actorId: creatorId,
+        createdAt: task.startsOn,
+      },
+    });
+
+    for (const comment of task.comments) {
+      const createdComment = await prisma.taskComment.create({
+        data: {
+          taskId: createdTask.id,
+          authorId: employeeIds.get(comment.author)!,
+          body: comment.body,
+          createdAt: comment.createdAt,
+        },
+      });
+
+      await prisma.taskActivity.create({
+        data: {
+          taskId: createdTask.id,
+          kind: 'COMMENTED',
+          actorId: employeeIds.get(comment.author)!,
+          commentId: createdComment.id,
+          createdAt: comment.createdAt,
+        },
+      });
+    }
+
+    if (task.completedAt) {
+      await prisma.taskActivity.create({
+        data: {
+          taskId: createdTask.id,
+          kind: 'COMPLETED',
+          actorId: task.completedBy ? employeeIds.get(task.completedBy)! : null,
+          createdAt: task.completedAt,
+        },
+      });
+    }
+  }
+}
+
 async function main() {
   const orgIds = await seedOrgUnits();
   await seedPublicHolidays(orgIds.locationIds);
@@ -602,6 +765,7 @@ async function main() {
   const postIds = await seedPosts(employeeIds);
   await seedReactions(employeeIds, postIds);
   await seedCompanyLinks();
+  await seedTasks(employeeIds);
 
   console.log('Seed complete');
 }
