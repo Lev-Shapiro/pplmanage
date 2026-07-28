@@ -55,3 +55,21 @@ test('the zoom-in control increases the chart canvas rendered scale', async ({ p
 
   await expect.poll(readScale).toBeGreaterThan(initialScale);
 });
+
+test('People tab opens at a legible scale rather than zoomed out to fit the whole forest', async ({ page }) => {
+  const canvas = page.getByTestId('org-chart-canvas');
+  await expect(canvas).toBeVisible();
+
+  const readScale = () =>
+    canvas.evaluate((element) => {
+      const transform = getComputedStyle(element).transform;
+      if (transform === 'none') return 1;
+      const matrix = new DOMMatrix(transform);
+      return Math.hypot(matrix.a, matrix.b);
+    });
+
+  await expect.poll(readScale).toBeGreaterThanOrEqual(0.9);
+
+  const root = innermostNode(page, 'Kostiantyn Abramenkov');
+  await expect(root).toBeVisible();
+});

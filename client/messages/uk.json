@@ -128,7 +128,9 @@
     "assignTeamLead": "Призначити керівника команди",
     "memberCount": "{count, plural, one {# учасник} few {# учасника} many {# учасників} other {# учасників}}",
     "teamMembersLabel": "Учасники команди",
-    "moreMembers": "+{count}"
+    "moreMembers": "+{count}",
+    "noTeamsFoundTitle": "Команди не знайдено",
+    "noTeamsFoundDescription": "Спробуйте інший пошуковий запит."
   },
   "OrgChart": {
     "tabListLabel": "Перегляд оргструктури",

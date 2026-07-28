@@ -128,7 +128,9 @@
     "assignTeamLead": "Assign team lead",
     "memberCount": "{count, plural, one {# member} other {# members}}",
     "teamMembersLabel": "Team members",
-    "moreMembers": "+{count}"
+    "moreMembers": "+{count}",
+    "noTeamsFoundTitle": "No teams found",
+    "noTeamsFoundDescription": "Try a different search term."
   },
   "OrgChart": {
     "tabListLabel": "Org chart view",

@@ -1,10 +1,12 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { SearchX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePeopleControllerTeams } from '@/api/people/people';
 import { PeoplePageHeader } from '@/components/people/people-page-header';
 import { TeamCard } from '@/components/people/team-card';
+import { EmptyState } from '@/components/ui/empty-state';
 import { SearchInput } from '@/components/ui/search-input';
 
 export default function PeopleTeamsPage() {
@@ -35,11 +37,15 @@ export default function PeopleTeamsPage() {
         />
       </PeoplePageHeader>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {filteredTeams.map((team) => (
-          <TeamCard key={team.id} team={team} />
-        ))}
-      </div>
+      {!teamsQuery.isLoading && filteredTeams.length === 0 ? (
+        <EmptyState icon={SearchX} title={t('noTeamsFoundTitle')} description={t('noTeamsFoundDescription')} />
+      ) : (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {filteredTeams.map((team) => (
+            <TeamCard key={team.id} team={team} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

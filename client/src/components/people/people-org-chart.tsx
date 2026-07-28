@@ -8,6 +8,7 @@ import { exportOrgChartToPng } from './org-chart-export';
 import {
   buildElbowConnectors,
   computeDescendantCounts,
+  findForestRoots,
   layoutOrgForest,
   pruneCollapsedSubtrees,
   toPeopleTreeNodes,
@@ -47,6 +48,11 @@ export function PeopleOrgChart() {
     () => buildElbowConnectors(layout.nodes, PEOPLE_NODE_WIDTH, PEOPLE_NODE_HEIGHT),
     [layout.nodes],
   );
+  const initialFocus = useMemo(() => {
+    const root = findForestRoots(layout.nodes)[0];
+    if (!root) return undefined;
+    return { worldX: root.x + PEOPLE_NODE_WIDTH / 2, worldY: root.y, scale: 1 };
+  }, [layout.nodes]);
 
   function toggleCollapse(id: string) {
     setCollapsedIds((current) => {
@@ -110,7 +116,12 @@ export function PeopleOrgChart() {
         onToggleSetting={toggle}
       />
       <div className="relative flex-1">
-        <OrgChartCanvas ref={canvasRef} contentWidth={layout.width} contentHeight={layout.height}>
+        <OrgChartCanvas
+          ref={canvasRef}
+          contentWidth={layout.width}
+          contentHeight={layout.height}
+          initialFocus={initialFocus}
+        >
           {settings.showConnectors && (
             <OrgChartConnectors connectors={connectors} width={layout.width} height={layout.height} />
           )}

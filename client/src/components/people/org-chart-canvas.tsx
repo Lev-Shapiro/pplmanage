@@ -15,11 +15,12 @@ import { Crosshair, Expand, Maximize2, ZoomIn, ZoomOut } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 
-const MIN_SCALE = 0.2;
+const MIN_SCALE = 0.02;
 const MAX_SCALE = 2.5;
 const FIT_MARGIN = 0.92;
 const WHEEL_ZOOM_SENSITIVITY = 0.0015;
 const BUTTON_ZOOM_STEP = 1.2;
+const TOP_INSET = 48;
 
 interface CanvasTransform {
   scale: number;
@@ -36,9 +37,16 @@ export interface OrgChartCanvasHandle {
   toggleFullscreen: () => void;
 }
 
+export interface OrgChartInitialFocus {
+  worldX: number;
+  worldY: number;
+  scale: number;
+}
+
 export interface OrgChartCanvasProps {
   contentWidth: number;
   contentHeight: number;
+  initialFocus?: OrgChartInitialFocus;
   children: ReactNode;
 }
 
@@ -47,7 +55,7 @@ function clamp(value: number, min: number, max: number) {
 }
 
 export const OrgChartCanvas = forwardRef<OrgChartCanvasHandle, OrgChartCanvasProps>(function OrgChartCanvas(
-  { contentWidth, contentHeight, children },
+  { contentWidth, contentHeight, initialFocus, children },
   ref,
 ) {
   const t = useTranslations('OrgChart');
@@ -146,8 +154,19 @@ export const OrgChartCanvas = forwardRef<OrgChartCanvasHandle, OrgChartCanvasPro
 
   useEffect(() => {
     if (userAdjustedViewportRef.current) return;
-    fitToContent();
-  }, [fitToContent]);
+    if (!initialFocus) {
+      fitToContent();
+      return;
+    }
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    const rect = viewport.getBoundingClientRect();
+    setTransform({
+      scale: initialFocus.scale,
+      x: rect.width / 2 - initialFocus.worldX * initialFocus.scale,
+      y: TOP_INSET - initialFocus.worldY * initialFocus.scale,
+    });
+  }, [fitToContent, initialFocus]);
 
   const handleWheel = useCallback(
     (event: ReactWheelEvent<HTMLDivElement>) => {

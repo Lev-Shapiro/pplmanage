@@ -58,8 +58,13 @@ function groupChildrenByParent<T>(nodes: OrgTreeNode<T>[]): Map<string, OrgTreeN
   return childrenByParent;
 }
 
-function isRoot<T>(node: OrgTreeNode<T>, idSet: Set<string>): boolean {
+function isRoot(node: { parentId: string | null }, idSet: Set<string>): boolean {
   return node.parentId === null || !idSet.has(node.parentId);
+}
+
+export function findForestRoots<T extends OrgTreeNode<unknown>>(nodes: T[]): T[] {
+  const idSet = new Set(nodes.map((node) => node.id));
+  return nodes.filter((node) => isRoot(node, idSet));
 }
 
 export function toPeopleTreeNodes(employees: OrgChartNodeDto[]): OrgTreeNode<OrgChartNodeDto>[] {
@@ -74,9 +79,8 @@ export function pruneCollapsedSubtrees<T>(
   nodes: OrgTreeNode<T>[],
   collapsedIds: ReadonlySet<string>,
 ): OrgTreeNode<T>[] {
-  const idSet = new Set(nodes.map((node) => node.id));
   const childrenByParent = groupChildrenByParent(nodes);
-  const roots = nodes.filter((node) => isRoot(node, idSet));
+  const roots = findForestRoots(nodes);
   const visible: OrgTreeNode<T>[] = [];
 
   function visit(node: OrgTreeNode<T>) {
@@ -130,9 +134,8 @@ export function layoutOrgForest<T>(nodes: OrgTreeNode<T>[], options: OrgChartLay
   }
 
   const { nodeWidth, nodeHeight, horizontalGap, verticalGap, margin } = options;
-  const idSet = new Set(nodes.map((node) => node.id));
   const childrenByParent = groupChildrenByParent(nodes);
-  const roots = nodes.filter((node) => isRoot(node, idSet));
+  const roots = findForestRoots(nodes);
   const positions = new Map<string, OrgChartPoint>();
   let cursor = 0;
 

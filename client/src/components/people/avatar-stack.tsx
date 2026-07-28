@@ -19,7 +19,7 @@ export function AvatarStack({ members, ariaLabelledBy, className }: AvatarStackP
   const overflowCount = members.length - visibleMembers.length;
 
   return (
-    <div aria-labelledby={ariaLabelledBy} className={cn('flex items-center -space-x-2', className)}>
+    <div aria-labelledby={ariaLabelledBy} className={cn('flex items-center -space-x-1', className)}>
       {visibleMembers.map((member) => (
         <Avatar
           key={member.id}
