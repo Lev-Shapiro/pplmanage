@@ -10,9 +10,10 @@ export interface DialogProps {
   closeLabel: string;
   children: ReactNode;
   className?: string;
+  footer?: ReactNode;
 }
 
-export function Dialog({ open, onClose, title, closeLabel, children, className }: DialogProps) {
+export function Dialog({ open, onClose, title, closeLabel, children, className, footer }: DialogProps) {
   const headingId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -57,6 +58,7 @@ export function Dialog({ open, onClose, title, closeLabel, children, className }
           </h2>
         </div>
         <div className="p-4">{children}</div>
+        {footer && <div className="flex justify-end border-t border-border px-4 py-3">{footer}</div>}
       </div>
     </div>
   );
