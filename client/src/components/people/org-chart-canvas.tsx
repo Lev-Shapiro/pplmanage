@@ -9,7 +9,6 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
-  type WheelEvent as ReactWheelEvent,
 } from 'react';
 import { Crosshair, Expand, Maximize2, ZoomIn, ZoomOut } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -170,18 +169,22 @@ export const OrgChartCanvas = forwardRef<OrgChartCanvasHandle, OrgChartCanvasPro
     });
   }, [fitToContent, initialFocus]);
 
-  const handleWheel = useCallback(
-    (event: ReactWheelEvent<HTMLDivElement>) => {
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    const handleWheel = (event: WheelEvent) => {
       event.preventDefault();
-      const rect = viewportRef.current?.getBoundingClientRect();
-      if (!rect) return;
+      const rect = viewport.getBoundingClientRect();
       const pointerX = event.clientX - rect.left;
       const pointerY = event.clientY - rect.top;
       const factor = Math.exp(-event.deltaY * WHEEL_ZOOM_SENSITIVITY);
       zoomAtViewportPoint(pointerX, pointerY, factor);
-    },
-    [zoomAtViewportPoint],
-  );
+    };
+    viewport.addEventListener('wheel', handleWheel, { passive: false });
+    return () => {
+      viewport.removeEventListener('wheel', handleWheel);
+    };
+  }, [zoomAtViewportPoint]);
 
   const handlePointerDown = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -230,7 +233,6 @@ export const OrgChartCanvas = forwardRef<OrgChartCanvasHandle, OrgChartCanvasPro
           backgroundSize: '22px 22px',
           backgroundPosition: `${transform.x}px ${transform.y}px`,
         }}
-        onWheel={handleWheel}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

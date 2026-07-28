@@ -95,3 +95,46 @@ test.describe('collapse control real click', () => {
     await expect(reportNode).toBeVisible();
   });
 });
+
+test.describe('wheel-zoom passive listener safety', () => {
+  test.use({ viewport: { width: 1280, height: 600 } });
+
+  test('wheel-zooming the canvas does not log a console error or scroll the page', async ({ page }) => {
+    const consoleIssues: string[] = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error' || message.type() === 'warning') {
+        consoleIssues.push(message.text());
+      }
+    });
+
+    const canvas = page.getByTestId('org-chart-canvas');
+    await expect(canvas).toBeVisible();
+
+    const readScale = () =>
+      canvas.evaluate((element) => {
+        const transform = getComputedStyle(element).transform;
+        if (transform === 'none') return 1;
+        const matrix = new DOMMatrix(transform);
+        return Math.hypot(matrix.a, matrix.b);
+      });
+
+    const initialScale = await readScale();
+    const initialScrollY = await page.evaluate(() => window.scrollY);
+    const scrollableOverflow = await page.evaluate(
+      () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
+    );
+    expect(scrollableOverflow).toBeGreaterThan(50);
+
+    const viewportBox = await canvas.locator('xpath=..').boundingBox();
+    if (!viewportBox) throw new Error('org chart viewport bounding box not found');
+
+    await page.mouse.move(viewportBox.x + viewportBox.width / 2, viewportBox.y + viewportBox.height / 2);
+    await page.mouse.wheel(0, 300);
+
+    await expect.poll(readScale).toBeLessThan(initialScale);
+
+    const finalScrollY = await page.evaluate(() => window.scrollY);
+    expect(finalScrollY).toBe(initialScrollY);
+    expect(consoleIssues).toEqual([]);
+  });
+});
