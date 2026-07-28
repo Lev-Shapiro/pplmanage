@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { CalendarModule } from './calendar/calendar.module';
 import { CompanyLinksModule } from './company-links/company-links.module';
 import { EmployeesModule } from './employees/employees.module';
 import { ItemsModule } from './items/items.module';
@@ -20,6 +21,7 @@ import { TimeOffModule } from './time-off/time-off.module';
     TasksModule,
     PostsModule,
     CompanyLinksModule,
+    CalendarModule,
   ],
   controllers: [AppController],
   providers: [AppService],

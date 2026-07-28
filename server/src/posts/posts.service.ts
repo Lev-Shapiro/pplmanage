@@ -22,7 +22,7 @@ export class PostsService {
       await this.currentEmployeeService.findCurrentOrThrow();
     const posts = await this.prisma.post.findMany({
       orderBy: { publishedAt: 'desc' },
-      include: { author: true, reactions: true },
+      include: { author: { include: { position: true } }, reactions: true },
     });
 
     return posts.map((post) => ({

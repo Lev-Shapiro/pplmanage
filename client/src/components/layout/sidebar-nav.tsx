@@ -37,7 +37,7 @@ export function SidebarNav({ className }: SidebarNavProps) {
 
       <div className="mt-1 flex flex-1 flex-col gap-1">
         {NAV_ITEMS.map((item) => {
-          const isActive = pathname === item.href;
+          const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
           const label = t(item.labelKey);
 
           if (item.labelKey === 'people') {

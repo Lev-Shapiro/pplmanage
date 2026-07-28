@@ -11,6 +11,7 @@ export class EmployeesService {
   async search(search?: string): Promise<EmployeeDto[]> {
     const employees = await this.prisma.employee.findMany({
       where: { fullName: { contains: search ?? '', mode: 'insensitive' } },
+      include: { position: true },
       orderBy: { fullName: 'asc' },
       take: 20,
     });
@@ -23,6 +24,7 @@ export class EmployeesService {
     const currentMonth = now.getUTCMonth();
 
     const employees = await this.prisma.employee.findMany({
+      include: { position: true },
       orderBy: { fullName: 'asc' },
     });
 

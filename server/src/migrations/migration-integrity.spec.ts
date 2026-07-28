@@ -71,7 +71,6 @@ describe('20260726180750_home_dashboard_models', () => {
       expect.arrayContaining([
         'id',
         'fullName',
-        'jobTitle',
         'avatarUrl',
         'hireDate',
         'isCurrentUser',

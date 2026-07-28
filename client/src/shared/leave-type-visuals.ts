@@ -24,3 +24,16 @@ export function getLeaveTypeIcon(icon: string): LucideIcon {
 export function getLeaveTypeTone(color: string): IconBoxTone {
   return TONES_BY_COLOR[color] ?? 'slate';
 }
+
+const TONE_VARIABLES: Record<string, string> = {
+  yellow: 'var(--tone-yellow)',
+  teal: 'var(--tone-teal)',
+  orange: 'var(--tone-orange)',
+  red: 'var(--tone-red)',
+  blue: 'var(--tone-blue)',
+  slate: 'var(--tone-slate)',
+};
+
+export function getLeaveTypeToneVariable(color: string): string {
+  return TONE_VARIABLES[color] ?? TONE_VARIABLES.slate;
+}

@@ -38,23 +38,92 @@ enum TaskActivityKind {
 }
 
 model Employee {
-  id              String          @id @default(uuid())
-  fullName        String
+  id            String          @id @default(uuid())
+  fullName      String
   jobTitle        String
-  avatarUrl       String?
-  hireDate        DateTime        @db.Date
-  isCurrentUser   Boolean         @default(false)
-  createdAt       DateTime        @default(now())
-  posts           Post[]
-  reactions       PostReaction[]
-  balances        LeaveBalance[]
-  leaveRequests   LeaveRequest[]
   assignedTasks   Task[]          @relation("TaskAssignee")
   createdTasks    Task[]          @relation("TaskCreator")
   completedTasks  Task[]          @relation("TaskCompletedBy")
   associatedTasks Task[]          @relation("TaskAssociatedTo")
   taskComments    TaskComment[]
   taskActivities  TaskActivity[]  @relation("TaskActivityActor")
+  avatarUrl     String?
+  hireDate      DateTime        @db.Date
+  birthDate     DateTime?       @db.Date
+  isCurrentUser Boolean         @default(false)
+  createdAt     DateTime        @default(now())
+  positionId    String?
+  departmentId  String?
+  divisionId    String?
+  locationId    String?
+  teamId        String?
+  position      Position?       @relation(fields: [positionId], references: [id], onDelete: SetNull)
+  department    Department?     @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  division      Division?       @relation(fields: [divisionId], references: [id], onDelete: SetNull)
+  location      Location?       @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  team          Team?           @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  posts         Post[]
+  reactions     PostReaction[]
+  balances      LeaveBalance[]
+  leaveRequests LeaveRequest[]
+}
+
+model Position {
+  id        String     @id @default(uuid())
+  name      String     @unique
+  sortOrder Int        @default(0)
+  employees Employee[]
+}
+
+model Department {
+  id        String       @id @default(uuid())
+  name      String
+  parentId  String?
+  sortOrder Int          @default(0)
+  parent    Department?  @relation("DepartmentHierarchy", fields: [parentId], references: [id])
+  children  Department[] @relation("DepartmentHierarchy")
+  employees Employee[]
+}
+
+model Division {
+  id        String     @id @default(uuid())
+  name      String     @unique
+  sortOrder Int        @default(0)
+  employees Employee[]
+}
+
+model Location {
+  id        String          @id @default(uuid())
+  name      String          @unique
+  sortOrder Int             @default(0)
+  employees Employee[]
+  holidays  PublicHoliday[]
+}
+
+model Team {
+  id        String     @id @default(uuid())
+  name      String     @unique
+  sortOrder Int        @default(0)
+  employees Employee[]
+}
+
+model PublicHoliday {
+  id         String    @id @default(uuid())
+  name       String
+  date       DateTime  @db.Date
+  country    String
+  locationId String?
+  location   Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+
+  @@index([date])
+}
+
+model CompanyEvent {
+  id    String   @id @default(uuid())
+  title String
+  date  DateTime @db.Date
+
+  @@index([date])
 }
 
 model LeaveType {
