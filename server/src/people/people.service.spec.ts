@@ -2,6 +2,7 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../shared/database/prisma.service';
+import { OrgChartNodeDto } from './dto/org-chart-node.dto';
 import {
   EMPLOYEE_STATUS_LABELS,
   JOB_LEVEL_LABELS,
@@ -113,6 +114,68 @@ function toPrismaTeamRow(team: RawTeam, byId: Map<string, RawEmployee>) {
         },
       };
     }),
+  };
+}
+
+interface RawDepartment {
+  id: string;
+  parentId: string | null;
+  name: string;
+  headId: string | null;
+  directHeadcount: number;
+}
+
+function loadRawDepartments(): {
+  departments: RawDepartment[];
+  headNamesNotInDirectory: Record<string, string>;
+} {
+  const filePath = resolve(
+    __dirname,
+    '../../prisma/seed-data/peopleforce-people.json',
+  );
+  const source = JSON.parse(readFileSync(filePath, 'utf-8')) as {
+    departments: [string, string | null, string, string | null, number][];
+    departmentNotes: { headNamesNotInDirectory: Record<string, string> };
+  };
+  return {
+    departments: source.departments.map(
+      ([id, parentId, name, headId, directHeadcount]) => ({
+        id,
+        parentId,
+        name,
+        headId,
+        directHeadcount,
+      }),
+    ),
+    headNamesNotInDirectory: source.departmentNotes.headNamesNotInDirectory,
+  };
+}
+
+function toPrismaOrgChartEmployeeRow(employee: RawEmployee) {
+  return {
+    id: employee.id,
+    fullName: employee.fullName,
+    avatarUrl: null,
+    managerId: employee.managerId || null,
+    position: employee.position ? { name: employee.position } : null,
+  };
+}
+
+function toPrismaDepartmentChartRow(
+  department: RawDepartment,
+  byId: Map<string, RawEmployee>,
+  headNamesNotInDirectory: Record<string, string>,
+) {
+  const headEmployee = department.headId
+    ? byId.get(department.headId)
+    : undefined;
+  return {
+    id: department.id,
+    parentId: department.parentId,
+    name: department.name,
+    directHeadcount: department.directHeadcount,
+    headName: headNamesNotInDirectory[department.id] ?? null,
+    head: headEmployee ? { fullName: headEmployee.fullName } : null,
   };
 }
 
@@ -467,6 +530,118 @@ describe('PeopleService', () => {
       expect(result[0].members.map((member) => member.id)).toEqual(
         yTree.memberIds,
       );
+    });
+  });
+
+  describe('orgChart', () => {
+    it('returns all 93 employees as flat nodes exposing id, pid, name, position and avatarUrl', async () => {
+      prisma.employee.findMany.mockResolvedValue(
+        rawEmployees.map(toPrismaOrgChartEmployeeRow),
+      );
+
+      const result = await service.orgChart();
+
+      expect(result).toHaveLength(93);
+      expect(result).toEqual(
+        expect.arrayContaining(
+          rawEmployees.map(
+            (employee) =>
+              expect.objectContaining({
+                id: employee.id,
+                pid: employee.managerId || null,
+                name: employee.fullName,
+                position: employee.position || null,
+                avatarUrl: null,
+              }) as Partial<OrgChartNodeDto>,
+          ),
+        ),
+      );
+    });
+
+    it('gives the employees with no manager in the source data (Kostiantyn Abramenkov, Lev Shapiro, Maksym Oancha, Nikita Kolesnik, Timofey Tsushko, Vera Semenova) pid null without throwing', async () => {
+      const managerless = rawEmployees.filter(
+        (employee) => employee.managerId === '',
+      );
+      expect(managerless.map((employee) => employee.fullName).sort()).toEqual([
+        'Kostiantyn Abramenkov',
+        'Lev Shapiro',
+        'Maksym Oancha',
+        'Nikita Kolesnik',
+        'Timofey Tsushko',
+        'Vera Semenova',
+      ]);
+
+      prisma.employee.findMany.mockResolvedValue(
+        rawEmployees.map(toPrismaOrgChartEmployeeRow),
+      );
+
+      const result = await service.orgChart();
+
+      for (const employee of managerless) {
+        const node = result.find((item) => item.id === employee.id);
+        expect(node?.pid).toBeNull();
+      }
+    });
+  });
+
+  describe('departmentChart', () => {
+    let rawDepartments: RawDepartment[];
+    let headNamesNotInDirectory: Record<string, string>;
+
+    beforeEach(() => {
+      const loaded = loadRawDepartments();
+      rawDepartments = loaded.departments;
+      headNamesNotInDirectory = loaded.headNamesNotInDirectory;
+    });
+
+    it('returns the 14 department nodes with id, parentId, name, headName, directHeadcount and a derived descendantHeadcount, pinning WizardsDev at 89 and RnD at 58', async () => {
+      prisma.department.findMany.mockResolvedValue(
+        rawDepartments.map((department) =>
+          toPrismaDepartmentChartRow(department, byId, headNamesNotInDirectory),
+        ),
+      );
+
+      const result = await service.departmentChart();
+
+      expect(result).toHaveLength(14);
+
+      const root = result.find((node) => node.id === '0');
+      expect(root).toEqual(
+        expect.objectContaining({
+          id: '0',
+          parentId: null,
+          name: 'WizardsDev',
+          directHeadcount: 93,
+          descendantHeadcount: 89,
+        }),
+      );
+
+      const rnd = result.find((node) => node.id === '67424');
+      expect(rnd).toEqual(
+        expect.objectContaining({
+          id: '67424',
+          parentId: '0',
+          name: 'RnD',
+          directHeadcount: 0,
+          descendantHeadcount: 58,
+        }),
+      );
+    });
+
+    it('falls back to the stored free-text headName for department heads who are not directory employees', async () => {
+      prisma.department.findMany.mockResolvedValue(
+        rawDepartments.map((department) =>
+          toPrismaDepartmentChartRow(department, byId, headNamesNotInDirectory),
+        ),
+      );
+
+      const result = await service.departmentChart();
+
+      const metaMinder = result.find((node) => node.name === 'MetaMinder');
+      expect(metaMinder?.headName).toBe('Michael Barbarich');
+
+      const webApp = result.find((node) => node.name === 'WebApp');
+      expect(webApp?.headName).toBe('Alina Vlasova');
     });
   });
 });

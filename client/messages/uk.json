@@ -129,5 +129,27 @@
     "memberCount": "{count, plural, one {# учасник} few {# учасника} many {# учасників} other {# учасників}}",
     "teamMembersLabel": "Учасники команди",
     "moreMembers": "+{count}"
+  },
+  "OrgChart": {
+    "tabListLabel": "Перегляд оргструктури",
+    "peopleTab": "Люди",
+    "departmentsTab": "Відділи",
+    "searchLabel": "Пошук в оргструктурі",
+    "searchPlaceholder": "Пошук людей або відділів",
+    "findMe": "Знайти мене",
+    "viewSettings": "Налаштування перегляду",
+    "export": "Експорт",
+    "zoomIn": "Збільшити",
+    "zoomOut": "Зменшити",
+    "fitToView": "Показати все",
+    "center": "Центрувати",
+    "toggleFullscreen": "На весь екран",
+    "collapseNode": "Згорнути команду {name} ({count, plural, one {# підлеглий} few {# підлеглого} many {# підлеглих} other {# підлеглих}})",
+    "expandNode": "Розгорнути команду {name} ({count, plural, one {# підлеглий} few {# підлеглого} many {# підлеглих} other {# підлеглих}})",
+    "headcount": "{count, plural, one {# людина} few {# людини} many {# людей} other {# людей}} ({descendants})",
+    "childDepartmentsCount": "{direct} ({deeper})",
+    "settingsShowAvatars": "Показувати аватари",
+    "settingsShowPositions": "Показувати посади",
+    "settingsShowConnectors": "Показувати з'єднувальні лінії"
   }
 }

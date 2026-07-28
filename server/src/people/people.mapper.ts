@@ -1,4 +1,6 @@
+import { DepartmentNodeDto } from './dto/department-node.dto';
 import { DirectoryItemDto } from './dto/directory-item.dto';
+import { OrgChartNodeDto } from './dto/org-chart-node.dto';
 import { TeamCardDto } from './dto/team-card.dto';
 
 interface DirectoryEmployeeRow {
@@ -67,5 +69,50 @@ export function toTeamCardDto(team: TeamRow): TeamCardDto {
       position: employee.position?.name ?? null,
       avatarUrl: employee.avatarUrl,
     })),
+  };
+}
+
+interface OrgChartEmployeeRow {
+  id: string;
+  fullName: string;
+  avatarUrl: string | null;
+  managerId: string | null;
+  isCurrentUser?: boolean | null;
+  position: { name: string } | null;
+}
+
+export function toOrgChartNodeDto(
+  employee: OrgChartEmployeeRow,
+): OrgChartNodeDto {
+  return {
+    id: employee.id,
+    pid: employee.managerId || null,
+    name: employee.fullName,
+    position: employee.position?.name ?? null,
+    avatarUrl: employee.avatarUrl,
+    isCurrentUser: Boolean(employee.isCurrentUser),
+  };
+}
+
+interface DepartmentChartRow {
+  id: string;
+  parentId: string | null;
+  name: string;
+  headName: string | null;
+  directHeadcount: number;
+  head: { fullName: string } | null;
+}
+
+export function toDepartmentNodeDto(
+  department: DepartmentChartRow,
+  descendantHeadcount: number,
+): DepartmentNodeDto {
+  return {
+    id: department.id,
+    parentId: department.parentId,
+    name: department.name,
+    headName: department.head?.fullName ?? department.headName ?? null,
+    directHeadcount: department.directHeadcount,
+    descendantHeadcount,
   };
 }

@@ -11,8 +11,10 @@ import {
   SortDirection,
   SortField,
 } from './dto/directory-query.dto';
+import { DepartmentNodeDto } from './dto/department-node.dto';
 import { DirectoryResultDto } from './dto/directory-result.dto';
 import { FilterOptionsDto } from './dto/filter-options.dto';
+import { OrgChartNodeDto } from './dto/org-chart-node.dto';
 import { TeamCardDto } from './dto/team-card.dto';
 import { TeamsQueryDto } from './dto/teams-query.dto';
 import {
@@ -23,7 +25,12 @@ import {
   WORK_TYPE_BY_LABEL,
   WORK_TYPE_LABELS,
 } from './people-enum-labels';
-import { toDirectoryItemDto, toTeamCardDto } from './people.mapper';
+import {
+  toDepartmentNodeDto,
+  toDirectoryItemDto,
+  toOrgChartNodeDto,
+  toTeamCardDto,
+} from './people.mapper';
 
 const PER_PAGE = 24;
 const EMPTY_VALUE = 'empty';
@@ -149,6 +156,45 @@ function buildWhere(query: DirectoryQueryDto): Prisma.EmployeeWhereInput {
 
 function compareTeamNameAscending(a: { name: string }, b: { name: string }) {
   return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+}
+
+interface DepartmentHeadcountRow {
+  id: string;
+  parentId: string | null;
+  directHeadcount: number;
+}
+
+function computeDescendantHeadcountById(
+  departments: DepartmentHeadcountRow[],
+): Map<string, number> {
+  const childrenByParentId = new Map<string, DepartmentHeadcountRow[]>();
+  for (const department of departments) {
+    if (department.parentId === null) continue;
+    const siblings = childrenByParentId.get(department.parentId) ?? [];
+    siblings.push(department);
+    childrenByParentId.set(department.parentId, siblings);
+  }
+
+  const subtreeHeadcountById = new Map<string, number>();
+  function subtreeHeadcount(department: DepartmentHeadcountRow): number {
+    const cached = subtreeHeadcountById.get(department.id);
+    if (cached !== undefined) return cached;
+
+    const children = childrenByParentId.get(department.id) ?? [];
+    const total =
+      department.directHeadcount +
+      children.reduce((sum, child) => sum + subtreeHeadcount(child), 0);
+
+    subtreeHeadcountById.set(department.id, total);
+    return total;
+  }
+
+  return new Map(
+    departments.map((department) => [
+      department.id,
+      subtreeHeadcount(department) - department.directHeadcount,
+    ]),
+  );
 }
 
 function buildOrderBy(
@@ -287,5 +333,41 @@ export class PeopleService {
     const sorted = [...rows].sort(compareTeamNameAscending);
 
     return sorted.map(toTeamCardDto);
+  }
+
+  async orgChart(): Promise<OrgChartNodeDto[]> {
+    const rows = await this.prisma.employee.findMany({
+      orderBy: { fullName: 'asc' },
+      select: {
+        id: true,
+        fullName: true,
+        avatarUrl: true,
+        managerId: true,
+        isCurrentUser: true,
+        position: { select: { name: true } },
+      },
+    });
+
+    return rows.map(toOrgChartNodeDto);
+  }
+
+  async departmentChart(): Promise<DepartmentNodeDto[]> {
+    const rows = await this.prisma.department.findMany({
+      orderBy: { sortOrder: 'asc' },
+      select: {
+        id: true,
+        parentId: true,
+        name: true,
+        headName: true,
+        directHeadcount: true,
+        head: { select: { fullName: true } },
+      },
+    });
+
+    const descendantHeadcountById = computeDescendantHeadcountById(rows);
+
+    return rows.map((row) =>
+      toDepartmentNodeDto(row, descendantHeadcountById.get(row.id) ?? 0),
+    );
   }
 }
