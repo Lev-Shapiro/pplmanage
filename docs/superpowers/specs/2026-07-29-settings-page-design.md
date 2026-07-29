@@ -49,7 +49,8 @@ ProfileSummaryField  id, fieldId @unique, order
 
 Role                 id, name, description?, type, order
 EmployeeRole         employeeId, roleId              @@unique([employeeId, roleId])
-RolePermission       roleId, key, enabled?, access?  @@unique([roleId, key])
+RolePermission       roleId, key, enabled?, access?, values String[]
+                                                     @@unique([roleId, key])
 RoleFieldPermission  roleId, fieldId, access         @@unique([roleId, fieldId])
 ```
 
@@ -61,10 +62,11 @@ otherwise. `description` backs the ⓘ affordance that the source renders on
 `All people` and `People about themselves` both at 94 while the company has 94
 employees, so every person holds several roles at once.
 
-`RolePermission` splits `enabled` from `access` because the Company tab mixes two control
-types — checkboxes (`Publish announcements and surveys`) and None/View/Edit selectors
-(`Manage teams`). Exactly one of the two columns is populated per row, decided by the
-catalog entry's `kind`.
+`RolePermission` carries three value columns because the Company tab mixes three control
+types — checkboxes (`Publish announcements and surveys`), None/View/Edit selectors
+(`Manage teams`), and one multi-select (`Company reports`, under Reports). Exactly one
+column is populated per row, decided by the catalog entry's `kind`: `enabled` for
+`toggle`, `access` for `access`, `values` for `multiSelect`.
 
 ### The permission catalog lives in code
 
@@ -72,7 +74,7 @@ catalog entry's `kind`.
 from `GET /roles/permission-catalog`. The database stores only role → key → value.
 
 ```ts
-type PermissionKind = 'toggle' | 'access';
+type PermissionKind = 'toggle' | 'access' | 'multiSelect';
 
 interface PermissionCatalogItem {
   key: string;              // 'calendar.access', 'hr.manageTeams'
