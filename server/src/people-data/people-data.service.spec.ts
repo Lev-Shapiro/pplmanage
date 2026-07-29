@@ -153,8 +153,11 @@ describe('PeopleDataService', () => {
     it('counts fields across every tab, not just the requested one', async () => {
       const result = await service.findTab('PERSONAL');
 
-      const countArgs = prisma.peopleField.count.mock.calls[0]?.[0] as
-        { where?: unknown } | undefined;
+      const countMock = prisma.peopleField.count as jest.Mock<
+        Promise<number>,
+        [{ where?: unknown }?]
+      >;
+      const countArgs = countMock.mock.calls[0]?.[0];
       expect(countArgs?.where).toBeUndefined();
       expect(result.totalFields).toBe(39);
       expect(result.totalTables).toBe(0);
@@ -207,10 +210,13 @@ describe('PeopleDataService', () => {
 
       await service.updateField(nameField.id, { isEnabled: false });
 
+      const updateData: unknown = expect.objectContaining({
+        isEnabled: false,
+      });
       expect(prisma.peopleField.update).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: nameField.id },
-          data: expect.objectContaining({ isEnabled: false }),
+          data: updateData,
         }),
       );
     });
@@ -222,14 +228,21 @@ describe('PeopleDataService', () => {
 
       expect(prisma.$transaction).toHaveBeenCalledTimes(1);
 
-      const operations = prisma.$transaction.mock.calls[0][0] as unknown[];
+      const transactionMock = prisma.$transaction as jest.Mock<
+        Promise<unknown[]>,
+        [unknown[]]
+      >;
+      const operations = transactionMock.mock.calls[0][0];
       expect(operations).toEqual([
         { operation: 'deleteMany' },
         { operation: 'createMany' },
       ]);
 
-      const createdRows = prisma.profileSummaryField.createMany.mock
-        .calls[0][0] as { data: { fieldId: string; order: number }[] };
+      const createManyMock = prisma.profileSummaryField.createMany as jest.Mock<
+        { operation: string },
+        [{ data: { fieldId: string; order: number }[] }]
+      >;
+      const createdRows = createManyMock.mock.calls[0][0];
       expect(createdRows.data.map((row) => row.fieldId)).toEqual([
         workPhoneField.id,
         nameField.id,
