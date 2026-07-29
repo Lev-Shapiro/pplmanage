@@ -5,6 +5,10 @@ import {
   PermissionAccess,
   RoleType,
 } from '../src/generated/prisma/enums';
+import {
+  allPermissionKeys,
+  findCatalogItem,
+} from '../src/roles/permission-catalog';
 
 type FieldGroupSeed = {
   slug: string;
@@ -20,13 +24,6 @@ type FieldSeed = {
   isSystem: boolean;
   isRequired?: boolean;
   description?: string;
-};
-
-type PermissionKind = 'toggle' | 'access' | 'multiSelect';
-
-type PermissionCatalogKey = {
-  key: string;
-  kind: PermissionKind;
 };
 
 const FIELD_GROUPS: FieldGroupSeed[] = [
@@ -273,60 +270,6 @@ const CUSTOM_ROLE_MEMBER_COUNTS = new Map<string, number>([
   ['TechOps', 1],
 ]);
 
-const PERMISSION_CATALOG_KEYS: PermissionCatalogKey[] = [
-  { key: 'home.publishAnnouncements', kind: 'toggle' },
-  { key: 'home.manageCompanyLinks', kind: 'toggle' },
-  { key: 'calendar.access', kind: 'toggle' },
-  { key: 'calendar.manageEvents', kind: 'toggle' },
-  { key: 'calendar.viewTimeOffRequests', kind: 'toggle' },
-  { key: 'calendar.viewBirthdays', kind: 'toggle' },
-  { key: 'calendar.viewFirstWorkingDay', kind: 'toggle' },
-  { key: 'calendar.viewAnniversaries', kind: 'toggle' },
-  { key: 'calendar.viewProbationEnd', kind: 'toggle' },
-  { key: 'calendar.viewLastWorkingDay', kind: 'toggle' },
-  { key: 'employees.directoryAccess', kind: 'toggle' },
-  { key: 'employees.advancedSearch', kind: 'toggle' },
-  { key: 'employees.orgChartAccess', kind: 'toggle' },
-  { key: 'employees.hire', kind: 'toggle' },
-  { key: 'employees.toggleSystemAccess', kind: 'toggle' },
-  { key: 'employees.sendInvitations', kind: 'toggle' },
-  { key: 'employees.resetPasswords', kind: 'toggle' },
-  { key: 'employees.viewTerminated', kind: 'toggle' },
-  { key: 'employees.terminate', kind: 'toggle' },
-  { key: 'employees.manageOnboarding', kind: 'toggle' },
-  { key: 'employees.manageOffboarding', kind: 'toggle' },
-  { key: 'employees.manageProbation', kind: 'toggle' },
-  { key: 'employees.manageAtsInbox', kind: 'toggle' },
-  { key: 'employees.changePhotos', kind: 'toggle' },
-  { key: 'employees.delete', kind: 'toggle' },
-  { key: 'tasks.create', kind: 'toggle' },
-  { key: 'tasks.manageAll', kind: 'toggle' },
-  { key: 'knowledgeBase.access', kind: 'toggle' },
-  { key: 'knowledgeBase.manageOwn', kind: 'toggle' },
-  { key: 'knowledgeBase.manageAll', kind: 'toggle' },
-  { key: 'other.manageCompanyRequests', kind: 'toggle' },
-  { key: 'other.manageOffers', kind: 'toggle' },
-  { key: 'hr.timeOffCalendarAccess', kind: 'toggle' },
-  { key: 'hr.approveTimeOff', kind: 'toggle' },
-  { key: 'hr.manageTimeOffPolicies', kind: 'toggle' },
-  { key: 'hr.manageEmployeeDocuments', kind: 'toggle' },
-  { key: 'hr.manageWorkflows', kind: 'toggle' },
-  { key: 'hr.manageTeams', kind: 'access' },
-  { key: 'hr.manageAssets', kind: 'access' },
-  { key: 'reports.createCustom', kind: 'toggle' },
-  { key: 'reports.companyReports', kind: 'multiSelect' },
-  { key: 'settings.view', kind: 'toggle' },
-  { key: 'settings.manageCompanySettings', kind: 'toggle' },
-  { key: 'settings.manageRoles', kind: 'toggle' },
-  { key: 'settings.manageIntegrations', kind: 'toggle' },
-  { key: 'employeeAbsences.balances', kind: 'access' },
-  { key: 'employeeAbsences.requests', kind: 'access' },
-  { key: 'employeeDocuments.files', kind: 'access' },
-  { key: 'employeeWorkflow.processes', kind: 'access' },
-  { key: 'employeeOther.assets', kind: 'access' },
-  { key: 'employeeOther.notes', kind: 'access' },
-];
-
 const ALL_PEOPLE_ENABLED_TOGGLE_KEYS = new Set([
   'calendar.access',
   'calendar.viewBirthdays',
@@ -517,7 +460,9 @@ async function seedRolePermissions(
     const isAdministrators = roleName === 'Administrators';
     const isAllPeople = roleName === 'All people';
 
-    for (const { key, kind } of PERMISSION_CATALOG_KEYS) {
+    for (const key of allPermissionKeys()) {
+      const kind = findCatalogItem(key)!.kind;
+
       if (kind === 'toggle') {
         const enabled =
           isAdministrators ||
