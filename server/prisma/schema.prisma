@@ -25,6 +25,28 @@ enum LeaveRequestStatus {
   DECLINED
 }
 
+enum WorkType {
+  BENCH
+  CAREER_BREAK
+  FREELANCE
+  FULL_TIME
+  PART_TIME
+}
+
+enum JobLevel {
+  SENIOR
+  MIDDLE
+  JUNIOR
+  LEAD
+  ENTRY
+  EXECUTIVE
+  TEAM_LEAD
+}
+
+enum EmployeeStatus {
+  EMPLOYED
+}
+
 enum TaskType {
   TASK
   WORKFLOW
@@ -38,50 +60,50 @@ enum TaskActivityKind {
 }
 
 model Employee {
-  id            String          @id @default(uuid())
-  fullName      String
-  jobTitle        String
-  assignedTasks   Task[]          @relation("TaskAssignee")
-  createdTasks    Task[]          @relation("TaskCreator")
-  completedTasks  Task[]          @relation("TaskCompletedBy")
-  associatedTasks Task[]          @relation("TaskAssociatedTo")
-  taskComments    TaskComment[]
-  taskActivities  TaskActivity[]  @relation("TaskActivityActor")
-  avatarUrl     String?
-  hireDate      DateTime        @db.Date
-  birthDate     DateTime?       @db.Date
-  isCurrentUser Boolean         @default(false)
-  createdAt     DateTime        @default(now())
-  positionId    String?
-  departmentId  String?
-  divisionId    String?
-  locationId    String?
-  teamId        String?
-  position      Position?       @relation(fields: [positionId], references: [id], onDelete: SetNull)
-  department    Department?     @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-  division      Division?       @relation(fields: [divisionId], references: [id], onDelete: SetNull)
-  location      Location?       @relation(fields: [locationId], references: [id], onDelete: SetNull)
-  team          Team?           @relation(fields: [teamId], references: [id], onDelete: SetNull)
-  posts         Post[]
-  reactions     PostReaction[]
-  balances      LeaveBalance[]
-  leaveRequests LeaveRequest[]
+  id                String         @id @default(uuid())
+  externalId        String?        @unique
+  fullName          String
+  avatarUrl         String?
+  hireDate          DateTime       @db.Date
+  birthDate         DateTime?      @db.Date
+  isCurrentUser     Boolean        @default(false)
+  createdAt         DateTime       @default(now())
+  positionId        String?
+  departmentId      String?
+  divisionId        String?
+  locationId        String?
+  teamId            String?
+  managerId         String?
+  email             String?
+  workType          WorkType?
+  jobLevel          JobLevel?
+  status            EmployeeStatus @default(EMPLOYED)
+  position          Position?      @relation(fields: [positionId], references: [id], onDelete: SetNull)
+  department        Department?    @relation("DepartmentEmployees", fields: [departmentId], references: [id], onDelete: SetNull)
+  division          Division?      @relation(fields: [divisionId], references: [id], onDelete: SetNull)
+  location          Location?      @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  team              Team?          @relation("TeamPrimaryMembers", fields: [teamId], references: [id], onDelete: SetNull)
+  manager           Employee?      @relation("EmployeeManager", fields: [managerId], references: [id])
+  reports           Employee[]     @relation("EmployeeManager")
+  headOfDepartments Department[]   @relation("DepartmentHead")
+  ledTeams          Team[]         @relation("TeamLead")
+  teamMemberships   TeamMember[]
+  assignedTasks     Task[]         @relation("TaskAssignee")
+  createdTasks      Task[]         @relation("TaskCreator")
+  completedTasks    Task[]         @relation("TaskCompletedBy")
+  associatedTasks   Task[]         @relation("TaskAssociatedTo")
+  taskComments      TaskComment[]
+  taskActivities    TaskActivity[] @relation("TaskActivityActor")
+  posts             Post[]
+  reactions         PostReaction[]
+  balances          LeaveBalance[]
+  leaveRequests     LeaveRequest[]
 }
 
 model Position {
   id        String     @id @default(uuid())
   name      String     @unique
   sortOrder Int        @default(0)
-  employees Employee[]
-}
-
-model Department {
-  id        String       @id @default(uuid())
-  name      String
-  parentId  String?
-  sortOrder Int          @default(0)
-  parent    Department?  @relation("DepartmentHierarchy", fields: [parentId], references: [id])
-  children  Department[] @relation("DepartmentHierarchy")
   employees Employee[]
 }
 
@@ -100,11 +122,40 @@ model Location {
   holidays  PublicHoliday[]
 }
 
+model Department {
+  id              String       @id @default(uuid())
+  externalId      String?      @unique
+  name            String
+  parentId        String?
+  headId          String?
+  headName        String?
+  directHeadcount Int          @default(0)
+  sortOrder       Int          @default(0)
+  parent          Department?  @relation("DepartmentHierarchy", fields: [parentId], references: [id])
+  children        Department[] @relation("DepartmentHierarchy")
+  head            Employee?    @relation("DepartmentHead", fields: [headId], references: [id])
+  employees       Employee[]   @relation("DepartmentEmployees")
+}
+
 model Team {
-  id        String     @id @default(uuid())
-  name      String     @unique
-  sortOrder Int        @default(0)
-  employees Employee[]
+  id         String       @id @default(uuid())
+  externalId String?      @unique
+  name       String       @unique
+  leadId     String?
+  sortOrder  Int          @default(0)
+  lead       Employee?    @relation("TeamLead", fields: [leadId], references: [id])
+  employees  Employee[]   @relation("TeamPrimaryMembers")
+  members    TeamMember[]
+}
+
+model TeamMember {
+  id         String   @id @default(uuid())
+  teamId     String
+  employeeId String
+  team       Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, employeeId])
 }
 
 model PublicHoliday {

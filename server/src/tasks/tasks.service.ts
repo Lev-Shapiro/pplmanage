@@ -9,11 +9,14 @@ import { TaskDto } from './dto/task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { toTaskDetailDto, toTaskDto } from './task.mapper';
 
-const TASK_INCLUDE = { assignee: true, comments: true } as const;
+const TASK_INCLUDE = {
+  assignee: { include: { position: true } },
+  comments: true,
+} as const;
 const TASK_DETAIL_INCLUDE = {
-  assignee: true,
-  completedBy: true,
-  associatedTo: true,
+  assignee: { include: { position: true } },
+  completedBy: { include: { position: true } },
+  associatedTo: { include: { position: true } },
   comments: true,
 } as const;
 
@@ -117,7 +120,7 @@ export class TasksService {
     const activity = await this.prisma.taskActivity.findMany({
       where: { taskId: id, kind },
       orderBy: { createdAt: 'desc' },
-      include: { actor: true, comment: true },
+      include: { actor: { include: { position: true } }, comment: true },
     });
 
     return toTaskDetailDto(task, activity);

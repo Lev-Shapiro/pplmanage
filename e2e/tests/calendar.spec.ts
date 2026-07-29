@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 test('renders the timeline with the people column and day headers', async ({ page }) => {
   const timeline = page.getByTestId('calendar-timeline');
   await expect(timeline).toBeVisible();
-  await expect(timeline.getByText('Sofia Rossi')).toBeVisible();
+  await expect(timeline.getByText('Alina Uzhva')).toBeVisible();
 });
 
 test('shows a leave bar for the seeded approved request', async ({ page }) => {

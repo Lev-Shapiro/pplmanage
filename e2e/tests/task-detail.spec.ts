@@ -58,7 +58,7 @@ test('Associated to shows for a workflow-sourced task and not for a plain task',
 
   const workflowSidebar = page.getByTestId('task-detail-sidebar');
   await expect(workflowSidebar).toContainText('Associated to');
-  await expect(workflowSidebar).toContainText('Sofia Rossi');
+  await expect(workflowSidebar).toContainText('Alina Uzhva');
 
   await openTaskDetail(page, 'Submit Q3 budget review');
 

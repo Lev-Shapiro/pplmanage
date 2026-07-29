@@ -8,8 +8,8 @@ type TaskActivityKind = 'CREATED' | 'COMPLETED' | 'REOPENED' | 'COMMENTED';
 interface TaskEmployeeRow {
   id: string;
   fullName: string;
-  jobTitle: string;
   avatarUrl: string | null;
+  position?: { name: string } | null;
 }
 
 interface TaskCommentRow {

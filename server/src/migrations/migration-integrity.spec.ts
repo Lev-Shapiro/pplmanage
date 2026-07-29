@@ -217,3 +217,145 @@ describe('20260727130000_task_activity', () => {
     expect(await tableColumns('Task')).toContain('associatedToId');
   });
 });
+
+describe('20260727142718_calendar_models', () => {
+  it('Position table exists with its columns', async () => {
+    expect(await tableExists('Position')).toBe(true);
+    expect(await tableColumns('Position')).toEqual(
+      expect.arrayContaining(['id', 'name', 'sortOrder']),
+    );
+  });
+
+  it('Department table exists with its columns', async () => {
+    expect(await tableExists('Department')).toBe(true);
+    expect(await tableColumns('Department')).toEqual(
+      expect.arrayContaining(['id', 'name', 'parentId', 'sortOrder']),
+    );
+  });
+
+  it('Division table exists with its columns', async () => {
+    expect(await tableExists('Division')).toBe(true);
+    expect(await tableColumns('Division')).toEqual(
+      expect.arrayContaining(['id', 'name', 'sortOrder']),
+    );
+  });
+
+  it('Location table exists with its columns', async () => {
+    expect(await tableExists('Location')).toBe(true);
+    expect(await tableColumns('Location')).toEqual(
+      expect.arrayContaining(['id', 'name', 'sortOrder']),
+    );
+  });
+
+  it('Team table exists with its columns', async () => {
+    expect(await tableExists('Team')).toBe(true);
+    expect(await tableColumns('Team')).toEqual(
+      expect.arrayContaining(['id', 'name', 'sortOrder']),
+    );
+  });
+
+  it('PublicHoliday table exists with its columns', async () => {
+    expect(await tableExists('PublicHoliday')).toBe(true);
+    expect(await tableColumns('PublicHoliday')).toEqual(
+      expect.arrayContaining(['id', 'name', 'date', 'country', 'locationId']),
+    );
+  });
+
+  it('CompanyEvent table exists with its columns', async () => {
+    expect(await tableExists('CompanyEvent')).toBe(true);
+    expect(await tableColumns('CompanyEvent')).toEqual(
+      expect.arrayContaining(['id', 'title', 'date']),
+    );
+  });
+
+  it('Employee gained the directory and calendar columns', async () => {
+    const columns = await tableColumns('Employee');
+    expect(columns).toEqual(
+      expect.arrayContaining([
+        'birthDate',
+        'positionId',
+        'departmentId',
+        'divisionId',
+        'locationId',
+        'teamId',
+      ]),
+    );
+  });
+
+  it('Employee no longer has a jobTitle column', async () => {
+    expect(await tableColumns('Employee')).not.toContain('jobTitle');
+  });
+});
+
+describe('20260728211717_people_directory_models', () => {
+  it('WorkType enum has correct values', async () => {
+    expect(await enumValues('WorkType')).toEqual([
+      'BENCH',
+      'CAREER_BREAK',
+      'FREELANCE',
+      'FULL_TIME',
+      'PART_TIME',
+    ]);
+  });
+
+  it('JobLevel enum has correct values', async () => {
+    expect(await enumValues('JobLevel')).toEqual([
+      'SENIOR',
+      'MIDDLE',
+      'JUNIOR',
+      'LEAD',
+      'ENTRY',
+      'EXECUTIVE',
+      'TEAM_LEAD',
+    ]);
+  });
+
+  it('EmployeeStatus enum has correct values', async () => {
+    expect(await enumValues('EmployeeStatus')).toEqual(['EMPLOYED']);
+  });
+
+  it('Employee has its new directory columns', async () => {
+    const columns = await tableColumns('Employee');
+    expect(columns).toEqual(
+      expect.arrayContaining([
+        'email',
+        'workType',
+        'jobLevel',
+        'status',
+        'managerId',
+      ]),
+    );
+  });
+
+  it('Department has its new head columns', async () => {
+    const columns = await tableColumns('Department');
+    expect(columns).toEqual(
+      expect.arrayContaining(['headId', 'headName', 'directHeadcount']),
+    );
+  });
+
+  it('Team has its new leadId column', async () => {
+    expect(await tableColumns('Team')).toContain('leadId');
+  });
+
+  it('TeamMember table exists with its columns', async () => {
+    expect(await tableExists('TeamMember')).toBe(true);
+    expect(await tableColumns('TeamMember')).toEqual(
+      expect.arrayContaining(['id', 'teamId', 'employeeId']),
+    );
+  });
+});
+
+describe('20260729120000_people_external_id', () => {
+  it('Employee has the externalId column', async () => {
+    expect(await tableColumns('Employee')).toContain('externalId');
+  });
+
+  it('Department has the externalId column', async () => {
+    expect(await tableColumns('Department')).toContain('externalId');
+  });
+
+  it('Team has the externalId column', async () => {
+    expect(await tableColumns('Team')).toContain('externalId');
+  });
+});
