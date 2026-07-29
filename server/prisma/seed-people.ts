@@ -138,28 +138,10 @@ async function seedDivisions(
   return idByName;
 }
 
-async function seedChartDepartments(
-  prisma: PrismaClient,
-  departments: RawDepartment[],
-  headNamesNotInDirectory: Record<string, string>,
-): Promise<void> {
-  for (const [index, [id, parentId, name, , directHeadcount]] of departments.entries()) {
-    const headName = headNamesNotInDirectory[id] ?? null;
-
-    await prisma.department.upsert({
-      where: { id },
-      update: { name, parentId, headName, directHeadcount, sortOrder: index },
-      create: { id, name, parentId, headName, directHeadcount, sortOrder: index },
-    });
-  }
-}
-
-async function seedImplicitDepartments(
-  prisma: PrismaClient,
+function collectImplicitDepartmentHeadcounts(
   employees: RawEmployee[],
   chartDepartmentNames: Set<string>,
-  sortOrderOffset: number,
-): Promise<void> {
+): Map<string, number> {
   const directHeadcountByName = new Map<string, number>();
 
   for (const [, , , department] of employees) {
@@ -167,14 +149,84 @@ async function seedImplicitDepartments(
     directHeadcountByName.set(department, (directHeadcountByName.get(department) ?? 0) + 1);
   }
 
+  return directHeadcountByName;
+}
+
+async function reconcileLegacyRows(
+  prisma: PrismaClient,
+  data: PeopleForceData,
+  implicitDepartmentHeadcounts: Map<string, number>,
+): Promise<void> {
+  const teamExternalIds = data.teams.map(([externalId]) => externalId);
+  const departmentExternalIds = [
+    ...data.departments.map(([externalId]) => externalId),
+    ...[...implicitDepartmentHeadcounts.keys()].map(slugify),
+  ];
+  const employeeExternalIds = data.employees.map(([externalId]) => externalId);
+
+  await prisma.team.deleteMany({
+    where: { OR: [{ externalId: null }, { externalId: { notIn: teamExternalIds } }] },
+  });
+  await prisma.department.deleteMany({
+    where: { OR: [{ externalId: null }, { externalId: { notIn: departmentExternalIds } }] },
+  });
+  await prisma.employee.deleteMany({
+    where: { OR: [{ externalId: null }, { externalId: { notIn: employeeExternalIds } }] },
+  });
+}
+
+async function seedChartDepartments(
+  prisma: PrismaClient,
+  departments: RawDepartment[],
+  headNamesNotInDirectory: Record<string, string>,
+): Promise<Map<string, string>> {
+  const departmentIdByExternalId = new Map<string, string>();
+
+  for (const [index, [externalId, , name, , directHeadcount]] of departments.entries()) {
+    const headName = headNamesNotInDirectory[externalId] ?? null;
+
+    const record = await prisma.department.upsert({
+      where: { externalId },
+      update: { name, headName, directHeadcount, sortOrder: index },
+      create: { externalId, name, headName, directHeadcount, sortOrder: index },
+    });
+    departmentIdByExternalId.set(externalId, record.id);
+  }
+
+  return departmentIdByExternalId;
+}
+
+async function seedDepartmentParents(
+  prisma: PrismaClient,
+  departments: RawDepartment[],
+  departmentIdByExternalId: Map<string, string>,
+): Promise<void> {
+  for (const [externalId, parentExternalId] of departments) {
+    if (!parentExternalId) continue;
+    const id = departmentIdByExternalId.get(externalId);
+    const parentId = departmentIdByExternalId.get(parentExternalId);
+    if (!id || !parentId) continue;
+
+    await prisma.department.update({
+      where: { id },
+      data: { parentId },
+    });
+  }
+}
+
+async function seedImplicitDepartments(
+  prisma: PrismaClient,
+  directHeadcountByName: Map<string, number>,
+  sortOrderOffset: number,
+): Promise<void> {
   for (const [index, [name, directHeadcount]] of [...directHeadcountByName].entries()) {
-    const id = slugify(name);
+    const externalId = slugify(name);
     const sortOrder = sortOrderOffset + index;
 
     await prisma.department.upsert({
-      where: { id },
+      where: { externalId },
       update: { name, parentId: null, directHeadcount, sortOrder },
-      create: { id, name, parentId: null, directHeadcount, sortOrder },
+      create: { externalId, name, parentId: null, directHeadcount, sortOrder },
     });
   }
 }
@@ -187,11 +239,12 @@ async function seedEmployees(
   locationIdByName: Map<string, string>,
   divisionIdByName: Map<string, string>,
   departmentIdByName: Map<string, string>,
-): Promise<void> {
+): Promise<Map<string, string>> {
   const profileById = new Map(profiles.map((profile) => [profile[0], profile]));
+  const employeeIdByExternalId = new Map<string, string>();
 
-  for (const [id, fullName, position, department, location, , startsOn] of employees) {
-    const profile = profileById.get(id);
+  for (const [externalId, fullName, position, department, location, , startsOn] of employees) {
+    const profile = profileById.get(externalId);
     const email = profile?.[1] ?? '';
     const workType = profile?.[2] ?? '';
     const division = profile?.[3] ?? '';
@@ -201,7 +254,7 @@ async function seedEmployees(
       fullName,
       avatarUrl: null,
       hireDate: hireDateFromStartsOn(startsOn),
-      isCurrentUser: id === CURRENT_USER_EMPLOYEE_ID,
+      isCurrentUser: externalId === CURRENT_USER_EMPLOYEE_ID,
       email: email || null,
       workType: workType ? workTypeByLabel[workType] : null,
       jobLevel: jobLevel ? jobLevelByLabel[jobLevel] : null,
@@ -212,19 +265,30 @@ async function seedEmployees(
       divisionId: division ? (divisionIdByName.get(division) ?? null) : null,
     };
 
-    await prisma.employee.upsert({
-      where: { id },
+    const record = await prisma.employee.upsert({
+      where: { externalId },
       update: data,
-      create: { id, ...data },
+      create: { externalId, ...data },
     });
+    employeeIdByExternalId.set(externalId, record.id);
   }
+
+  return employeeIdByExternalId;
 }
 
-async function seedEmployeeManagers(prisma: PrismaClient, employees: RawEmployee[]): Promise<void> {
-  for (const [id, , , , , managerId] of employees) {
+async function seedEmployeeManagers(
+  prisma: PrismaClient,
+  employees: RawEmployee[],
+  employeeIdByExternalId: Map<string, string>,
+): Promise<void> {
+  for (const [externalId, , , , , managerExternalId] of employees) {
+    const id = employeeIdByExternalId.get(externalId);
+    if (!id) continue;
+    const managerId = managerExternalId ? (employeeIdByExternalId.get(managerExternalId) ?? null) : null;
+
     await prisma.employee.update({
       where: { id },
-      data: { managerId: managerId || null },
+      data: { managerId },
     });
   }
 }
@@ -232,10 +296,14 @@ async function seedEmployeeManagers(prisma: PrismaClient, employees: RawEmployee
 async function seedDepartmentHeads(
   prisma: PrismaClient,
   departments: RawDepartment[],
-  rosterIds: Set<string>,
+  departmentIdByExternalId: Map<string, string>,
+  employeeIdByExternalId: Map<string, string>,
 ): Promise<void> {
-  for (const [id, , , headId] of departments) {
-    if (!headId || !rosterIds.has(headId)) continue;
+  for (const [externalId, , , headExternalId] of departments) {
+    if (!headExternalId) continue;
+    const id = departmentIdByExternalId.get(externalId);
+    const headId = employeeIdByExternalId.get(headExternalId);
+    if (!id || !headId) continue;
 
     await prisma.department.update({
       where: { id },
@@ -244,38 +312,61 @@ async function seedDepartmentHeads(
   }
 }
 
-async function seedTeams(prisma: PrismaClient, teams: RawTeam[]): Promise<void> {
-  for (const [index, [id, name, leadId, , memberIds]] of teams.entries()) {
-    await prisma.team.upsert({
-      where: { id },
-      update: { name, leadId: leadId || null, sortOrder: index },
-      create: { id, name, leadId: leadId || null, sortOrder: index },
-    });
+async function seedTeams(
+  prisma: PrismaClient,
+  teams: RawTeam[],
+  employeeIdByExternalId: Map<string, string>,
+): Promise<Map<string, string>> {
+  const teamIdByExternalId = new Map<string, string>();
 
-    for (const employeeId of memberIds) {
+  for (const [index, [externalId, name, leadExternalId, , memberExternalIds]] of teams.entries()) {
+    const leadId = leadExternalId ? (employeeIdByExternalId.get(leadExternalId) ?? null) : null;
+
+    const record = await prisma.team.upsert({
+      where: { externalId },
+      update: { name, leadId, sortOrder: index },
+      create: { externalId, name, leadId, sortOrder: index },
+    });
+    teamIdByExternalId.set(externalId, record.id);
+
+    for (const memberExternalId of memberExternalIds) {
+      const employeeId = employeeIdByExternalId.get(memberExternalId);
+      if (!employeeId) continue;
+
       await prisma.teamMember.upsert({
-        where: { teamId_employeeId: { teamId: id, employeeId } },
+        where: { teamId_employeeId: { teamId: record.id, employeeId } },
         update: {},
-        create: { teamId: id, employeeId },
+        create: { teamId: record.id, employeeId },
       });
     }
   }
+
+  return teamIdByExternalId;
 }
 
-async function seedPrimaryTeams(prisma: PrismaClient, teams: RawTeam[]): Promise<void> {
-  const primaryTeamIdByEmployeeId = new Map<string, string>();
+async function seedPrimaryTeams(
+  prisma: PrismaClient,
+  teams: RawTeam[],
+  employeeIdByExternalId: Map<string, string>,
+  teamIdByExternalId: Map<string, string>,
+): Promise<void> {
+  const primaryTeamExternalIdByEmployeeExternalId = new Map<string, string>();
 
-  for (const [id, , , , memberIds] of teams) {
-    for (const employeeId of memberIds) {
-      if (!primaryTeamIdByEmployeeId.has(employeeId)) {
-        primaryTeamIdByEmployeeId.set(employeeId, id);
+  for (const [externalId, , , , memberExternalIds] of teams) {
+    for (const memberExternalId of memberExternalIds) {
+      if (!primaryTeamExternalIdByEmployeeExternalId.has(memberExternalId)) {
+        primaryTeamExternalIdByEmployeeExternalId.set(memberExternalId, externalId);
       }
     }
   }
 
-  for (const [employeeId, teamId] of primaryTeamIdByEmployeeId) {
+  for (const [employeeExternalId, teamExternalId] of primaryTeamExternalIdByEmployeeExternalId) {
+    const id = employeeIdByExternalId.get(employeeExternalId);
+    const teamId = teamIdByExternalId.get(teamExternalId);
+    if (!id || !teamId) continue;
+
     await prisma.employee.update({
-      where: { id: employeeId },
+      where: { id },
       data: { teamId },
     });
   }
@@ -284,29 +375,32 @@ async function seedPrimaryTeams(prisma: PrismaClient, teams: RawTeam[]): Promise
 export async function seedPeople(prisma: PrismaClient): Promise<void> {
   const data = loadPeopleForceData();
 
+  const chartDepartmentNames = new Set(data.departments.map(([, , name]) => name));
+  const implicitDepartmentHeadcounts = collectImplicitDepartmentHeadcounts(
+    data.employees,
+    chartDepartmentNames,
+  );
+
+  await reconcileLegacyRows(prisma, data, implicitDepartmentHeadcounts);
+
   const positionIdByName = await seedPositions(prisma, data.catalogues.positions);
   const locationIdByName = await seedLocations(prisma, data.catalogues.locations);
   const divisionIdByName = await seedDivisions(prisma, data.catalogues.divisions);
 
-  await seedChartDepartments(
+  const departmentIdByExternalId = await seedChartDepartments(
     prisma,
     data.departments,
     data.departmentNotes.headNamesNotInDirectory,
   );
+  await seedDepartmentParents(prisma, data.departments, departmentIdByExternalId);
 
-  const chartDepartmentNames = new Set(data.departments.map(([, , name]) => name));
-  await seedImplicitDepartments(
-    prisma,
-    data.employees,
-    chartDepartmentNames,
-    data.departments.length,
-  );
+  await seedImplicitDepartments(prisma, implicitDepartmentHeadcounts, data.departments.length);
 
   const departmentIdByName = new Map(
     (await prisma.department.findMany()).map((department) => [department.name, department.id]),
   );
 
-  await seedEmployees(
+  const employeeIdByExternalId = await seedEmployees(
     prisma,
     data.employees,
     data.profiles,
@@ -315,12 +409,9 @@ export async function seedPeople(prisma: PrismaClient): Promise<void> {
     divisionIdByName,
     departmentIdByName,
   );
-  await seedEmployeeManagers(prisma, data.employees);
+  await seedEmployeeManagers(prisma, data.employees, employeeIdByExternalId);
 
-  const rosterIds = new Set(data.employees.map(([id]) => id));
-  await prisma.employee.deleteMany({ where: { id: { notIn: [...rosterIds] } } });
-
-  await seedDepartmentHeads(prisma, data.departments, rosterIds);
-  await seedTeams(prisma, data.teams);
-  await seedPrimaryTeams(prisma, data.teams);
+  await seedDepartmentHeads(prisma, data.departments, departmentIdByExternalId, employeeIdByExternalId);
+  const teamIdByExternalId = await seedTeams(prisma, data.teams, employeeIdByExternalId);
+  await seedPrimaryTeams(prisma, data.teams, employeeIdByExternalId, teamIdByExternalId);
 }

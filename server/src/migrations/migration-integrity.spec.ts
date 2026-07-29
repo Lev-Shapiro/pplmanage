@@ -345,3 +345,17 @@ describe('20260728211717_people_directory_models', () => {
     );
   });
 });
+
+describe('20260729120000_people_external_id', () => {
+  it('Employee has the externalId column', async () => {
+    expect(await tableColumns('Employee')).toContain('externalId');
+  });
+
+  it('Department has the externalId column', async () => {
+    expect(await tableColumns('Department')).toContain('externalId');
+  });
+
+  it('Team has the externalId column', async () => {
+    expect(await tableColumns('Team')).toContain('externalId');
+  });
+});

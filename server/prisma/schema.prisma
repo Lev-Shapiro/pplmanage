@@ -61,6 +61,7 @@ enum TaskActivityKind {
 
 model Employee {
   id                String         @id @default(uuid())
+  externalId        String?        @unique
   fullName          String
   avatarUrl         String?
   hireDate          DateTime       @db.Date
@@ -123,6 +124,7 @@ model Location {
 
 model Department {
   id              String       @id @default(uuid())
+  externalId      String?      @unique
   name            String
   parentId        String?
   headId          String?
@@ -136,13 +138,14 @@ model Department {
 }
 
 model Team {
-  id        String       @id @default(uuid())
-  name      String       @unique
-  leadId    String?
-  sortOrder Int          @default(0)
-  lead      Employee?    @relation("TeamLead", fields: [leadId], references: [id])
-  employees Employee[]   @relation("TeamPrimaryMembers")
-  members   TeamMember[]
+  id         String       @id @default(uuid())
+  externalId String?      @unique
+  name       String       @unique
+  leadId     String?
+  sortOrder  Int          @default(0)
+  lead       Employee?    @relation("TeamLead", fields: [leadId], references: [id])
+  employees  Employee[]   @relation("TeamPrimaryMembers")
+  members    TeamMember[]
 }
 
 model TeamMember {
