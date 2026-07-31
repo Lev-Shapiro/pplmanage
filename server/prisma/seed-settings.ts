@@ -357,6 +357,10 @@ async function seedSummaryFields(
   }
 }
 
+function slugifyRoleName(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+}
+
 async function seedRoles(prisma: PrismaClient): Promise<Map<string, string>> {
   const roleIdByName = new Map<string, string>();
   let order = 0;
@@ -365,6 +369,7 @@ async function seedRoles(prisma: PrismaClient): Promise<Map<string, string>> {
     const record = await prisma.role.create({
       data: {
         name: role.name,
+        slug: slugifyRoleName(role.name),
         description: role.description,
         type: RoleType.SYSTEM,
         order,
@@ -376,7 +381,13 @@ async function seedRoles(prisma: PrismaClient): Promise<Map<string, string>> {
 
   for (const name of CUSTOM_ROLES) {
     const record = await prisma.role.create({
-      data: { name, description: null, type: RoleType.CUSTOM, order },
+      data: {
+        name,
+        slug: slugifyRoleName(name),
+        description: null,
+        type: RoleType.CUSTOM,
+        order,
+      },
     });
     roleIdByName.set(name, record.id);
     order += 1;

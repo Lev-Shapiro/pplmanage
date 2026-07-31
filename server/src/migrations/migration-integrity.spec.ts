@@ -468,3 +468,43 @@ describe('20260729140000_settings_models', () => {
     );
   });
 });
+
+describe('20260731120000_auth_models', () => {
+  it('UserAccount table exists with its columns', async () => {
+    expect(await tableExists('UserAccount')).toBe(true);
+    expect(await tableColumns('UserAccount')).toEqual(
+      expect.arrayContaining([
+        'id',
+        'employeeId',
+        'email',
+        'passwordHash',
+        'isActive',
+        'failedAttempts',
+        'lockedUntil',
+        'lastLoginAt',
+        'createdAt',
+      ]),
+    );
+  });
+
+  it('Session table exists with its columns', async () => {
+    expect(await tableExists('Session')).toBe(true);
+    expect(await tableColumns('Session')).toEqual(
+      expect.arrayContaining([
+        'id',
+        'tokenHash',
+        'accountId',
+        'expiresAt',
+        'lastSeenAt',
+        'createdAt',
+        'userAgent',
+      ]),
+    );
+  });
+
+  it('Role has a slug column', async () => {
+    expect(await tableColumns('Role')).toEqual(
+      expect.arrayContaining(['slug']),
+    );
+  });
+});

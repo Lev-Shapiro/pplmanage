@@ -38,6 +38,10 @@ interface UpdateRoleInput {
   order?: number;
 }
 
+function slugifyRoleName(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+}
+
 function toRoleListItemDto(role: RoleRow): RoleListItemDto {
   return {
     id: role.id,
@@ -152,6 +156,7 @@ export class RolesService {
     const created = await this.prisma.role.create({
       data: {
         name: dto.name,
+        slug: slugifyRoleName(dto.name),
         description: dto.description ?? null,
         type: 'CUSTOM',
         order: (_max.order ?? -1) + 1,
