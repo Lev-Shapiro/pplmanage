@@ -29,6 +29,7 @@ export const customInstance = async <T>(
   const response = await fetch(urlWithParams.toString(), {
     ...rest,
     cache: 'no-store',
+    credentials: 'include',
   });
 
   const body = [204, 205, 304].includes(response.status) ? null : await response.text();
