@@ -90,7 +90,7 @@ describe('TasksService - detail', () => {
     taskActivity: Record<string, jest.Mock>;
     taskComment: Record<string, jest.Mock>;
   };
-  let currentEmployeeService: { findCurrentOrThrow: jest.Mock };
+  let currentEmployeeService: { findDemoEmployeeOrThrow: jest.Mock };
 
   const currentEmployee: TaskEmployeeRow = {
     id: 'employee-1',
@@ -121,7 +121,7 @@ describe('TasksService - detail', () => {
       },
     };
     currentEmployeeService = {
-      findCurrentOrThrow: jest.fn().mockResolvedValue(currentEmployee),
+      findDemoEmployeeOrThrow: jest.fn().mockResolvedValue(currentEmployee),
     };
 
     const module: TestingModule = await Test.createTestingModule({

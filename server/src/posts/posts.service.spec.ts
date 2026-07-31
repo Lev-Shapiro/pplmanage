@@ -9,7 +9,7 @@ describe('PostsService', () => {
     post: Record<string, jest.Mock>;
     postReaction: Record<string, jest.Mock>;
   };
-  let currentEmployeeService: { findCurrentOrThrow: jest.Mock };
+  let currentEmployeeService: { findDemoEmployeeOrThrow: jest.Mock };
 
   const currentEmployee = {
     id: 'employee-1',
@@ -43,7 +43,7 @@ describe('PostsService', () => {
       },
     };
     currentEmployeeService = {
-      findCurrentOrThrow: jest.fn().mockResolvedValue(currentEmployee),
+      findDemoEmployeeOrThrow: jest.fn().mockResolvedValue(currentEmployee),
     };
 
     const module: TestingModule = await Test.createTestingModule({

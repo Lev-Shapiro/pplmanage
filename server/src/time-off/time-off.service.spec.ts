@@ -11,7 +11,7 @@ describe('TimeOffService', () => {
     leaveType: Record<string, jest.Mock>;
     leaveBalance: Record<string, jest.Mock>;
   };
-  let currentEmployeeService: { findCurrentOrThrow: jest.Mock };
+  let currentEmployeeService: { findDemoEmployeeOrThrow: jest.Mock };
 
   const currentEmployee = {
     id: 'employee-1',
@@ -35,7 +35,7 @@ describe('TimeOffService', () => {
       },
     };
     currentEmployeeService = {
-      findCurrentOrThrow: jest.fn().mockResolvedValue(currentEmployee),
+      findDemoEmployeeOrThrow: jest.fn().mockResolvedValue(currentEmployee),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -203,7 +203,7 @@ describe('TimeOffService', () => {
       expect(result[0]).toMatchObject({ availableDays: 7.84, usedDays: 0 });
       expect(result[1]).toMatchObject({ availableDays: 0, usedDays: 0 });
       expect(result[2]).toMatchObject({ availableDays: 5, usedDays: 0 });
-      expect(currentEmployeeService.findCurrentOrThrow).toHaveBeenCalled();
+      expect(currentEmployeeService.findDemoEmployeeOrThrow).toHaveBeenCalled();
     });
   });
 

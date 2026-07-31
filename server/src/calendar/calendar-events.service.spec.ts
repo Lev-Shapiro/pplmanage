@@ -36,7 +36,9 @@ describe('CalendarEventsService', () => {
         { provide: PrismaService, useValue: prisma },
         {
           provide: CurrentEmployeeService,
-          useValue: { findCurrentOrThrow: jest.fn().mockResolvedValue(sofia) },
+          useValue: {
+            findDemoEmployeeOrThrow: jest.fn().mockResolvedValue(sofia),
+          },
         },
       ],
     }).compile();

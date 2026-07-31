@@ -42,7 +42,8 @@ export class CalendarEventsService {
   }
 
   async myMonth(month: string | undefined): Promise<CalendarEventsMonthDto> {
-    const employee = await this.currentEmployeeService.findCurrentOrThrow();
+    const employee =
+      await this.currentEmployeeService.findDemoEmployeeOrThrow();
     return this.buildMonth(
       month ?? this.currentMonth(),
       { id: employee.id },

@@ -31,7 +31,8 @@ export class TasksService {
   ) {}
 
   async list(filter: TaskFilter, search?: string): Promise<TaskDto[]> {
-    const employee = await this.currentEmployeeService.findCurrentOrThrow();
+    const employee =
+      await this.currentEmployeeService.findDemoEmployeeOrThrow();
     const where = this.buildWhere(filter, employee.id, search);
     const orderBy = this.buildOrderBy(filter);
 
@@ -45,7 +46,8 @@ export class TasksService {
   }
 
   async counts(): Promise<TaskCountsDto> {
-    const employee = await this.currentEmployeeService.findCurrentOrThrow();
+    const employee =
+      await this.currentEmployeeService.findDemoEmployeeOrThrow();
     const todo = await this.prisma.task.count({
       where: { assigneeId: employee.id, completedAt: null },
     });
@@ -54,7 +56,8 @@ export class TasksService {
   }
 
   async complete(id: string): Promise<TaskDto> {
-    const employee = await this.currentEmployeeService.findCurrentOrThrow();
+    const employee =
+      await this.currentEmployeeService.findDemoEmployeeOrThrow();
     const task = await this.prisma.task.update({
       where: { id },
       data: { completedAt: new Date(), completedById: employee.id },
@@ -68,7 +71,8 @@ export class TasksService {
   }
 
   async incomplete(id: string): Promise<TaskDto> {
-    const employee = await this.currentEmployeeService.findCurrentOrThrow();
+    const employee =
+      await this.currentEmployeeService.findDemoEmployeeOrThrow();
     const task = await this.prisma.task.update({
       where: { id },
       data: { completedAt: null, completedById: null },
@@ -82,7 +86,8 @@ export class TasksService {
   }
 
   async create(dto: CreateTaskDto): Promise<TaskDto[]> {
-    const employee = await this.currentEmployeeService.findCurrentOrThrow();
+    const employee =
+      await this.currentEmployeeService.findDemoEmployeeOrThrow();
     const startsOn = this.toUtcDate(dto.startsOn);
     const dueOn = dto.dueOn ? this.toUtcDate(dto.dueOn) : null;
 
@@ -127,7 +132,8 @@ export class TasksService {
   }
 
   async addComment(id: string, body: string): Promise<TaskDetailDto> {
-    const employee = await this.currentEmployeeService.findCurrentOrThrow();
+    const employee =
+      await this.currentEmployeeService.findDemoEmployeeOrThrow();
     const comment = await this.prisma.taskComment.create({
       data: { taskId: id, authorId: employee.id, body },
     });

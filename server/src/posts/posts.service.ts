@@ -19,7 +19,7 @@ export class PostsService {
 
   async findAll(): Promise<PostDto[]> {
     const currentEmployee =
-      await this.currentEmployeeService.findCurrentOrThrow();
+      await this.currentEmployeeService.findDemoEmployeeOrThrow();
     const posts = await this.prisma.post.findMany({
       orderBy: { publishedAt: 'desc' },
       include: { author: { include: { position: true } }, reactions: true },
@@ -40,7 +40,7 @@ export class PostsService {
     emoji: string,
   ): Promise<ReactionSummaryDto[]> {
     const currentEmployee =
-      await this.currentEmployeeService.findCurrentOrThrow();
+      await this.currentEmployeeService.findDemoEmployeeOrThrow();
     const post = await this.prisma.post.findUnique({
       where: { id: postId },
       include: { reactions: true },

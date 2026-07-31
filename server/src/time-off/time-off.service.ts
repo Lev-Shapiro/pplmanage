@@ -38,7 +38,8 @@ export class TimeOffService {
   }
 
   async balances(): Promise<LeaveBalanceDto[]> {
-    const employee = await this.currentEmployeeService.findCurrentOrThrow();
+    const employee =
+      await this.currentEmployeeService.findDemoEmployeeOrThrow();
     const leaveTypes = await this.prisma.leaveType.findMany({
       orderBy: { sortOrder: 'asc' },
     });
@@ -74,7 +75,8 @@ export class TimeOffService {
       throw new NotFoundException(`Leave type ${dto.leaveTypeId} not found`);
     }
 
-    const employee = await this.currentEmployeeService.findCurrentOrThrow();
+    const employee =
+      await this.currentEmployeeService.findDemoEmployeeOrThrow();
     const request = await this.prisma.leaveRequest.create({
       data: {
         employeeId: employee.id,
