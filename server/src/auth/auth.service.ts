@@ -51,6 +51,13 @@ function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
+function isRecordNotFoundError(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === 'P2025'
+  );
+}
+
 function isAdminAccount(account: Pick<AccountWithRoles, 'employee'>): boolean {
   return account.employee.roles.some(
     (employeeRole) => employeeRole.role.slug === ADMINISTRATORS_ROLE_SLUG,
@@ -99,9 +106,10 @@ export class AuthService {
     );
 
     if (!verified) {
-      const failedAttempts = account.failedAttempts + 1;
-      const data: Prisma.UserAccountUpdateInput = { failedAttempts };
-      if (failedAttempts >= MAX_FAILED_ATTEMPTS) {
+      const data: Prisma.UserAccountUpdateInput = {
+        failedAttempts: { increment: 1 },
+      };
+      if (account.failedAttempts + 1 >= MAX_FAILED_ATTEMPTS) {
         data.lockedUntil = new Date(Date.now() + LOCKOUT_MS);
       }
       await this.prisma.userAccount.update({
@@ -170,13 +178,18 @@ export class AuthService {
       ),
     );
 
-    await this.prisma.session.update({
-      where: { tokenHash },
-      data: {
-        expiresAt,
-        lastSeenAt: new Date(now),
-      },
-    });
+    try {
+      await this.prisma.session.update({
+        where: { tokenHash },
+        data: {
+          expiresAt,
+          lastSeenAt: new Date(now),
+        },
+      });
+    } catch (error) {
+      if (isRecordNotFoundError(error)) return null;
+      throw error;
+    }
 
     return toSessionUser(session.account);
   }
@@ -185,8 +198,9 @@ export class AuthService {
     const tokenHash = hashToken(token);
     try {
       await this.prisma.session.delete({ where: { tokenHash } });
-    } catch {
-      return;
+    } catch (error) {
+      if (isRecordNotFoundError(error)) return;
+      throw error;
     }
   }
 }

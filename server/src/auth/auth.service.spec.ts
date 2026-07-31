@@ -1,6 +1,7 @@
 import { createHash } from 'crypto';
 import { UnauthorizedException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../shared/database/prisma.service';
 import { AuthService } from './auth.service';
 import { PasswordService } from './password.service';
@@ -184,9 +185,9 @@ describe('AuthService', () => {
       ).rejects.toThrow(new UnauthorizedException('Invalid email or password'));
     });
 
-    it('locks the account for 15 minutes after five consecutive failures', async () => {
+    it('uses an atomic increment for failedAttempts instead of a racy read-modify-write', async () => {
       prisma.userAccount.findUnique.mockResolvedValue(
-        accountFixture({ failedAttempts: MAX_FAILED_ATTEMPTS - 1 }),
+        accountFixture({ failedAttempts: 0 }),
       );
       passwordService.verify.mockResolvedValue(false);
       prisma.userAccount.update.mockResolvedValue(accountFixture());
@@ -197,12 +198,35 @@ describe('AuthService', () => {
 
       const updateArgsMock = prisma.userAccount.update as jest.Mock<
         Promise<unknown>,
-        [{ data: { failedAttempts: number; lockedUntil: Date } }?]
+        [{ data: { failedAttempts: unknown } }?]
       >;
       const updateArgs = updateArgsMock.mock.calls[0]?.[0] as {
-        data: { failedAttempts: number; lockedUntil: Date };
+        data: { failedAttempts: unknown };
       };
-      expect(updateArgs.data.failedAttempts).toBe(MAX_FAILED_ATTEMPTS);
+      expect(updateArgs.data.failedAttempts).toEqual({ increment: 1 });
+    });
+
+    it('locks the account for 15 minutes after five consecutive failures', async () => {
+      prisma.userAccount.findUnique.mockResolvedValue(
+        accountFixture({ failedAttempts: MAX_FAILED_ATTEMPTS - 1 }),
+      );
+      passwordService.verify.mockResolvedValue(false);
+      prisma.userAccount.update.mockResolvedValue(
+        accountFixture({ failedAttempts: MAX_FAILED_ATTEMPTS }),
+      );
+
+      await expect(
+        service.signIn('ada@globalcloudteam.example', 'wrong-fixture-password'),
+      ).rejects.toThrow(new UnauthorizedException('Invalid email or password'));
+
+      const updateArgsMock = prisma.userAccount.update as jest.Mock<
+        Promise<unknown>,
+        [{ data: { failedAttempts: unknown; lockedUntil?: Date } }?]
+      >;
+      const updateArgs = updateArgsMock.mock.calls[0]?.[0] as {
+        data: { failedAttempts: unknown; lockedUntil?: Date };
+      };
+      expect(updateArgs.data.failedAttempts).toEqual({ increment: 1 });
       expect(updateArgs.data.lockedUntil).toEqual(
         new Date(FIXED_NOW + LOCKOUT_MS),
       );
@@ -348,6 +372,23 @@ describe('AuthService', () => {
         new Date(almostAbsoluteCreatedAt + ABSOLUTE_TTL_MS),
       );
     });
+
+    it('resolveSession returns null when the session row was deleted concurrently', async () => {
+      prisma.session.findUnique.mockResolvedValue(sessionFixture());
+      prisma.session.update.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError(
+          'Record to update not found.',
+          {
+            code: 'P2025',
+            clientVersion: 'test',
+          },
+        ),
+      );
+
+      const result = await service.resolveSession(FIXTURE_TOKEN);
+
+      expect(result).toBeNull();
+    });
   });
 
   describe('signOut', () => {
@@ -359,6 +400,28 @@ describe('AuthService', () => {
       expect(prisma.session.delete).toHaveBeenCalledWith({
         where: { tokenHash: FIXTURE_TOKEN_HASH },
       });
+    });
+
+    it('signOut resolves when the session row is already gone', async () => {
+      prisma.session.delete.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError(
+          'Record to delete does not exist.',
+          {
+            code: 'P2025',
+            clientVersion: 'test',
+          },
+        ),
+      );
+
+      await expect(service.signOut(FIXTURE_TOKEN)).resolves.toBeUndefined();
+    });
+
+    it('signOut rethrows unexpected errors instead of swallowing them', async () => {
+      prisma.session.delete.mockRejectedValue(new Error('connection lost'));
+
+      await expect(service.signOut(FIXTURE_TOKEN)).rejects.toThrow(
+        'connection lost',
+      );
     });
   });
 });
