@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 import { PrismaClient } from '../src/generated/prisma/client';
+import { seedAccounts } from './seed-accounts';
 import { seedPeople } from './seed-people';
 import { seedSettings } from './seed-settings';
 
@@ -595,6 +596,7 @@ async function seedTasks(employeeIds: Map<string, string>) {
 async function main() {
   await seedPeople(prisma);
   await seedSettings(prisma);
+  await seedAccounts(prisma);
   const locationIds = await loadLocationIds();
   await seedPublicHolidays(locationIds);
   await seedCompanyEvents();
