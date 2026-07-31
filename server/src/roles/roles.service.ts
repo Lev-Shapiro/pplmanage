@@ -1,10 +1,11 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { RoleType } from '../generated/prisma/client';
+import { Prisma, RoleType } from '../generated/prisma/client';
 import { PrismaService } from '../shared/database/prisma.service';
 import { CreateRoleDto } from './dto/create-role.dto';
 import {
@@ -23,6 +24,7 @@ import {
   EMPLOYEE_PERMISSION_SECTIONS,
   PermissionCatalogItem,
 } from './permission-catalog';
+import { slugifyRoleName } from './role-slug';
 
 interface RoleRow {
   id: string;
@@ -36,10 +38,6 @@ interface UpdateRoleInput {
   name?: string;
   description?: string | null;
   order?: number;
-}
-
-function slugifyRoleName(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 }
 
 function toRoleListItemDto(role: RoleRow): RoleListItemDto {
@@ -85,6 +83,16 @@ function applyParentGating(
 const ROLE_MEMBER_COUNT_INCLUDE = {
   _count: { select: { members: true } },
 };
+
+function isSlugTarget(target: unknown): boolean {
+  if (typeof target === 'string') {
+    return target === 'slug';
+  }
+  if (Array.isArray(target)) {
+    return target.includes('slug');
+  }
+  return false;
+}
 
 @Injectable()
 export class RolesService {
@@ -153,18 +161,31 @@ export class RolesService {
       _max: { order: true },
     });
 
-    const created = await this.prisma.role.create({
-      data: {
-        name: dto.name,
-        slug: slugifyRoleName(dto.name),
-        description: dto.description ?? null,
-        type: 'CUSTOM',
-        order: (_max.order ?? -1) + 1,
-      },
-      include: ROLE_MEMBER_COUNT_INCLUDE,
-    });
+    try {
+      const created = await this.prisma.role.create({
+        data: {
+          name: dto.name,
+          slug: slugifyRoleName(dto.name),
+          description: dto.description ?? null,
+          type: 'CUSTOM',
+          order: (_max.order ?? -1) + 1,
+        },
+        include: ROLE_MEMBER_COUNT_INCLUDE,
+      });
 
-    return toRoleListItemDto(created);
+      return toRoleListItemDto(created);
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002' &&
+        isSlugTarget(error.meta?.target)
+      ) {
+        throw new ConflictException(
+          `A role named "${dto.name}" already exists`,
+        );
+      }
+      throw error;
+    }
   }
 
   async savePermissions(roleId: string, dto: SavePermissionsDto) {

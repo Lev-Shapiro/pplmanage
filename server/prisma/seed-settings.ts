@@ -9,6 +9,7 @@ import {
   allPermissionKeys,
   findCatalogItem,
 } from '../src/roles/permission-catalog';
+import { slugifyRoleName } from '../src/roles/role-slug';
 
 type FieldGroupSeed = {
   slug: string;
@@ -355,10 +356,6 @@ async function seedSummaryFields(
       data: { fieldId, order: index },
     });
   }
-}
-
-function slugifyRoleName(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 }
 
 async function seedRoles(prisma: PrismaClient): Promise<Map<string, string>> {
