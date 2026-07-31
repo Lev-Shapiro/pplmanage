@@ -3,11 +3,13 @@ import {
   Get,
   Post,
   Body,
+  HttpCode,
+  HttpStatus,
   Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
-import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import type { SessionUser } from './auth.service';
@@ -25,6 +27,8 @@ export class AuthController {
 
   @Public()
   @Post('sign-in')
+  @HttpCode(HttpStatus.OK)
+  @ApiBody({ type: SignInDto })
   @ApiOkResponse({ type: SessionUserDto })
   async signIn(
     @Body() signInDto: SignInDto,
@@ -42,8 +46,9 @@ export class AuthController {
     return user;
   }
 
-  @UseGuards(AuthGuard)
+  @Public()
   @Post('sign-out')
+  @HttpCode(HttpStatus.OK)
   @ApiOkResponse()
   async signOut(
     @Req() request: Request,

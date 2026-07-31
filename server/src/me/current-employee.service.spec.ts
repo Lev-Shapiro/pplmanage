@@ -12,6 +12,7 @@ describe('CurrentEmployeeService', () => {
     prisma = {
       employee: {
         findFirst: jest.fn(),
+        findUnique: jest.fn(),
       },
     };
 
@@ -27,7 +28,7 @@ describe('CurrentEmployeeService', () => {
 
   describe('findCurrentOrThrow', () => {
     it('resolves the employee by the given id and includes the position relation', async () => {
-      prisma.employee.findFirst.mockImplementation(
+      prisma.employee.findUnique.mockImplementation(
         (args: {
           where?: { id?: string };
           include?: { position?: boolean };
@@ -47,13 +48,13 @@ describe('CurrentEmployeeService', () => {
       const employee = await service.findCurrentOrThrow('employee-1');
 
       expect(toEmployeeDto(employee).jobTitle).toBe('Software Engineer');
-      expect(prisma.employee.findFirst).toHaveBeenCalledWith(
+      expect(prisma.employee.findUnique).toHaveBeenCalledWith(
         expect.objectContaining({ where: { id: 'employee-1' } }),
       );
     });
 
     it('throws NotFoundException when no employee exists for the given id', async () => {
-      prisma.employee.findFirst.mockResolvedValue(null);
+      prisma.employee.findUnique.mockResolvedValue(null);
 
       await expect(
         service.findCurrentOrThrow('missing-employee-id'),

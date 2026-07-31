@@ -6,7 +6,7 @@ export class CurrentEmployeeService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findCurrentOrThrow(employeeId: string) {
-    const employee = await this.prisma.employee.findFirst({
+    const employee = await this.prisma.employee.findUnique({
       where: { id: employeeId },
       include: { position: true },
     });

@@ -142,13 +142,14 @@ export class AuthService {
     const token = randomBytes(32).toString('base64url');
     const tokenHash = hashToken(token);
     const expiresAt = new Date(Date.now() + IDLE_TTL_MS);
+    const truncatedUserAgent = userAgent?.slice(0, 255);
 
     await this.prisma.session.create({
       data: {
         tokenHash,
         accountId: account.id,
         expiresAt,
-        userAgent,
+        userAgent: truncatedUserAgent,
       },
     });
 
