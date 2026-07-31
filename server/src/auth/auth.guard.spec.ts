@@ -1,6 +1,7 @@
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthGuard } from './auth.guard';
+import { AuthController } from './auth.controller';
 import { AuthService, SessionUser } from './auth.service';
 import { SESSION_COOKIE_NAME } from './session-cookie';
 
@@ -9,7 +10,11 @@ describe('AuthGuard', () => {
   let authService: { resolveSession: jest.Mock };
   let reflector: { getAllAndOverride: jest.Mock };
 
-  const buildContext = (cookies: Record<string, string>): ExecutionContext => {
+  const buildContext = (
+    cookies: Record<string, string>,
+    handler: object = jest.fn(),
+    klass: object = jest.fn(),
+  ): ExecutionContext => {
     const request: { cookies: Record<string, string>; user?: SessionUser } = {
       cookies,
     };
@@ -17,8 +22,8 @@ describe('AuthGuard', () => {
       switchToHttp: () => ({
         getRequest: () => request,
       }),
-      getHandler: () => jest.fn(),
-      getClass: () => jest.fn(),
+      getHandler: () => handler,
+      getClass: () => klass,
     } as unknown as ExecutionContext;
   };
 
@@ -72,5 +77,50 @@ describe('AuthGuard', () => {
 
     await expect(guard.canActivate(context)).resolves.toBe(true);
     expect(request.user).toEqual(user);
+  });
+});
+
+describe('AuthGuard against the real AuthController metadata', () => {
+  let guard: AuthGuard;
+  let authService: { resolveSession: jest.Mock };
+
+  beforeEach(() => {
+    authService = { resolveSession: jest.fn().mockResolvedValue(null) };
+    guard = new AuthGuard(
+      authService as unknown as AuthService,
+      new Reflector(),
+    );
+  });
+
+  const buildRealContext = (handler: object): ExecutionContext => {
+    const request = {
+      cookies: { [SESSION_COOKIE_NAME]: 'stale-token' },
+    };
+    return {
+      switchToHttp: () => ({
+        getRequest: () => request,
+      }),
+      getHandler: () => handler,
+      getClass: () => AuthController,
+    } as unknown as ExecutionContext;
+  };
+
+  it('permits POST /auth/sign-out with a stale cookie because it is public', async () => {
+    // eslint-disable-next-line @typescript-eslint/unbound-method
+    const signOutHandler = AuthController.prototype.signOut;
+    const context = buildRealContext(signOutHandler);
+
+    await expect(guard.canActivate(context)).resolves.toBe(true);
+    expect(authService.resolveSession).not.toHaveBeenCalled();
+  });
+
+  it('still rejects GET /auth/session with a stale cookie', async () => {
+    // eslint-disable-next-line @typescript-eslint/unbound-method
+    const sessionHandler = AuthController.prototype.session;
+    const context = buildRealContext(sessionHandler);
+
+    await expect(guard.canActivate(context)).rejects.toThrow(
+      UnauthorizedException,
+    );
   });
 });
