@@ -417,7 +417,8 @@
         "tasks": "Завдання",
         "knowledgeBase": "База знань",
         "other": "Інше"
-      }
+      },
+      "deleteRole": "Видалити роль"
     }
   },
   "Permissions": {

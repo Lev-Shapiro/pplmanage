@@ -417,7 +417,8 @@
         "tasks": "Tasks",
         "knowledgeBase": "Knowledge base",
         "other": "Other"
-      }
+      },
+      "deleteRole": "Delete role"
     }
   },
   "Permissions": {
