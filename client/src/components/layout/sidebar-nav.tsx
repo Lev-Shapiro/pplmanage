@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { ChevronRight, PanelLeftClose, PanelLeftOpen, Settings } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
@@ -19,10 +19,12 @@ export interface SidebarNavProps {
 export function SidebarNav({ className }: SidebarNavProps) {
   const t = useTranslations('Nav');
   const tSidebar = useTranslations('Sidebar');
+  const tSettings = useTranslations('Settings');
   const pathname = usePathname();
   const isHydrated = useIsHydrated();
   const [isCollapsed, setIsCollapsed] = useSidebarCollapsed();
   const [isPeopleOpen, setIsPeopleOpen] = useState(false);
+  const isSettingsActive = pathname === '/settings' || pathname.startsWith('/settings/');
 
   return (
     <nav
@@ -80,14 +82,28 @@ export function SidebarNav({ className }: SidebarNavProps) {
         })}
       </div>
 
-      <Button
-        variant="ghost"
-        size="icon"
-        icon={isCollapsed ? PanelLeftOpen : PanelLeftClose}
-        aria-label={isCollapsed ? tSidebar('expandSidebar') : tSidebar('collapseSidebar')}
-        onClick={() => setIsCollapsed(!isCollapsed)}
-        disabled={!isHydrated}
-      />
+      <div className={cn('flex items-center gap-1', isCollapsed && 'flex-col')}>
+        <Link
+          href="/settings"
+          prefetch={false}
+          className={cn(
+            'flex items-center gap-[10px] rounded-[4px] px-2 py-1.5 text-sm hover:bg-canvas',
+            isSettingsActive ? 'bg-canvas font-bold text-ink' : 'font-medium text-muted',
+            isCollapsed ? 'justify-center px-0' : 'flex-1',
+          )}
+        >
+          <Settings size={14} aria-hidden="true" className="text-primary" />
+          <span className={cn(isCollapsed && 'sr-only')}>{tSettings('title')}</span>
+        </Link>
+        <Button
+          variant="ghost"
+          size="icon"
+          icon={isCollapsed ? PanelLeftOpen : PanelLeftClose}
+          aria-label={isCollapsed ? tSidebar('expandSidebar') : tSidebar('collapseSidebar')}
+          onClick={() => setIsCollapsed(!isCollapsed)}
+          disabled={!isHydrated}
+        />
+      </div>
     </nav>
   );
 }

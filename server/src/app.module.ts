@@ -7,8 +7,10 @@ import { EmployeesModule } from './employees/employees.module';
 import { ItemsModule } from './items/items.module';
 import { MeModule } from './me/me.module';
 import { PeopleModule } from './people/people.module';
+import { PeopleDataModule } from './people-data/people-data.module';
 import { PostsModule } from './posts/posts.module';
 import { PrismaModule } from './shared/database/prisma.module';
+import { RolesModule } from './roles/roles.module';
 import { TasksModule } from './tasks/tasks.module';
 import { TimeOffModule } from './time-off/time-off.module';
 
@@ -19,6 +21,8 @@ import { TimeOffModule } from './time-off/time-off.module';
     MeModule,
     EmployeesModule,
     PeopleModule,
+    PeopleDataModule,
+    RolesModule,
     TimeOffModule,
     TasksModule,
     PostsModule,

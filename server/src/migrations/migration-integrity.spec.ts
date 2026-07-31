@@ -359,3 +359,112 @@ describe('20260729120000_people_external_id', () => {
     expect(await tableColumns('Team')).toContain('externalId');
   });
 });
+
+describe('20260729140000_settings_models', () => {
+  it('PeopleFieldTab enum has correct values', async () => {
+    expect(await enumValues('PeopleFieldTab')).toEqual([
+      'PERSONAL',
+      'WORK',
+      'COMPENSATION',
+    ]);
+  });
+
+  it('PeopleFieldType enum has correct values', async () => {
+    expect(await enumValues('PeopleFieldType')).toEqual([
+      'SYSTEM',
+      'SINGLE_LINE_TEXT',
+      'MULTI_LINE_TEXT',
+      'SINGLE_SELECT',
+      'MULTI_SELECT',
+      'DATE',
+      'NUMBER',
+    ]);
+  });
+
+  it('RoleType enum has correct values', async () => {
+    expect(await enumValues('RoleType')).toEqual(['SYSTEM', 'CUSTOM']);
+  });
+
+  it('PermissionAccess enum has correct values', async () => {
+    expect(await enumValues('PermissionAccess')).toEqual([
+      'NONE',
+      'VIEW',
+      'EDIT',
+    ]);
+  });
+
+  it('PeopleFieldGroup table exists with its columns', async () => {
+    expect(await tableExists('PeopleFieldGroup')).toBe(true);
+    expect(await tableColumns('PeopleFieldGroup')).toEqual(
+      expect.arrayContaining([
+        'id',
+        'tab',
+        'slug',
+        'name',
+        'order',
+        'isSystem',
+        'supportsHistory',
+      ]),
+    );
+  });
+
+  it('PeopleField table exists with its columns', async () => {
+    expect(await tableExists('PeopleField')).toBe(true);
+    expect(await tableColumns('PeopleField')).toEqual(
+      expect.arrayContaining([
+        'id',
+        'groupId',
+        'name',
+        'type',
+        'description',
+        'options',
+        'isSystem',
+        'isRequired',
+        'isEnabled',
+        'order',
+      ]),
+    );
+  });
+
+  it('ProfileSummaryField table exists with its columns', async () => {
+    expect(await tableExists('ProfileSummaryField')).toBe(true);
+    expect(await tableColumns('ProfileSummaryField')).toEqual(
+      expect.arrayContaining(['id', 'fieldId', 'order']),
+    );
+  });
+
+  it('Role table exists with its columns', async () => {
+    expect(await tableExists('Role')).toBe(true);
+    expect(await tableColumns('Role')).toEqual(
+      expect.arrayContaining(['id', 'name', 'description', 'type', 'order']),
+    );
+  });
+
+  it('EmployeeRole table exists with its columns', async () => {
+    expect(await tableExists('EmployeeRole')).toBe(true);
+    expect(await tableColumns('EmployeeRole')).toEqual(
+      expect.arrayContaining(['id', 'employeeId', 'roleId']),
+    );
+  });
+
+  it('RolePermission table exists with its columns', async () => {
+    expect(await tableExists('RolePermission')).toBe(true);
+    expect(await tableColumns('RolePermission')).toEqual(
+      expect.arrayContaining([
+        'id',
+        'roleId',
+        'key',
+        'enabled',
+        'access',
+        'values',
+      ]),
+    );
+  });
+
+  it('RoleFieldPermission table exists with its columns', async () => {
+    expect(await tableExists('RoleFieldPermission')).toBe(true);
+    expect(await tableColumns('RoleFieldPermission')).toEqual(
+      expect.arrayContaining(['id', 'roleId', 'fieldId', 'access']),
+    );
+  });
+});
