@@ -47,7 +47,11 @@ export function FieldRow({
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-sm font-semibold text-ink">
           {field.name}
-          {field.isRequired && <span className="ml-1 text-tone-red">*</span>}
+          {field.isRequired && (
+            <span className="ml-1 text-tone-red">
+              *<span className="sr-only">{t('fieldRequired')}</span>
+            </span>
+          )}
         </span>
         <span className="truncate text-[13px] text-muted">{t(fieldTypeLabelKey(field.type))}</span>
       </div>

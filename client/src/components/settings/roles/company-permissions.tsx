@@ -95,15 +95,16 @@ function PermissionItem({
   if (item.kind === PermissionCatalogItemDtoKind.multiSelect) {
     return (
       <div className={cn('flex flex-col gap-1', depth > 0 && 'pl-6')}>
-        <span className="text-sm text-ink">{label}</span>
         {description && <span className="text-[13px] text-muted">{description}</span>}
         <Select
           id={`permission-${item.key}`}
           label={label}
-          multiple
           value={value?.values[0] ?? ''}
           onChange={(next) => onValuesChange(item.key, next ? [next] : [])}
-          options={(item.options ?? []).map((option) => ({ value: option, label: option }))}
+          options={[
+            { value: '', label: '' },
+            ...(item.options ?? []).map((option) => ({ value: option, label: option })),
+          ]}
         />
       </div>
     );
