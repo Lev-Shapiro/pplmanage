@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, Menu } from 'lucide-react';
+import { ChevronDown, ChevronRight, Menu, Settings } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,7 @@ import { ThemeToggle } from './theme-toggle';
 export function MobileNav() {
   const t = useTranslations('Nav');
   const tSidebar = useTranslations('Sidebar');
+  const tSettings = useTranslations('Settings');
   const isHydrated = useIsHydrated();
   const [isOpen, setIsOpen] = useState(false);
   const [isPeopleExpanded, setIsPeopleExpanded] = useState(false);
@@ -98,6 +99,16 @@ export function MobileNav() {
                 </Link>
               );
             })}
+
+            <Link
+              href="/settings"
+              prefetch={false}
+              onClick={() => setIsOpen(false)}
+              className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-ink hover:bg-canvas"
+            >
+              <Settings size={18} aria-hidden="true" className="text-primary" />
+              {tSettings('title')}
+            </Link>
           </nav>
         </div>
       )}

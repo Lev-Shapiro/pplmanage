@@ -285,5 +285,338 @@
     "weekdayFri": "Fri",
     "weekdaySat": "Sat",
     "weekdaySun": "Sun"
+  },
+  "Settings": {
+    "title": "Settings",
+    "searchLabel": "Search settings",
+    "searchPlaceholder": "Search...",
+    "back": "Back",
+    "save": "Save",
+    "cancel": "Cancel",
+    "group": {
+      "general": "General",
+      "basic": "Basic",
+      "hr": "HR",
+      "payroll": "Payroll",
+      "security": "Security"
+    },
+    "entry": {
+      "general": "General",
+      "notifications": "Notifications",
+      "integrations": "Integrations",
+      "import": "Import",
+      "export": "Export",
+      "billing": "Billing",
+      "home": "Home",
+      "calendars": "Calendars",
+      "positions": "Positions",
+      "seniority-level": "Seniority level",
+      "departments": "Departments",
+      "divisions": "Divisions",
+      "locations": "Locations",
+      "holiday-policies": "Holiday policies",
+      "work-types": "Work types",
+      "gender": "Gender",
+      "skills": "Skills",
+      "forms": "Forms",
+      "absence-policies": "Absence policies",
+      "work-schedules": "Work schedules",
+      "onboarding": "Onboarding (classic)",
+      "offboarding": "Offboarding (classic)",
+      "probation-policies": "Probation policies",
+      "termination-reasons": "Termination reasons",
+      "termination-types": "Termination types",
+      "documents": "Documents",
+      "people-data": "People data",
+      "asset-fields": "Asset fields",
+      "asset-categories": "Asset categories",
+      "compensation": "Compensation",
+      "roles": "Roles and permissions",
+      "authentication": "Authentication"
+    },
+    "placeholder": {
+      "title": "Nothing to configure here yet",
+      "description": "This section has not been built out. Everything else in Settings is available from the list."
+    },
+    "peopleData": {
+      "subtitle": "{fields} fields · {tables} tables",
+      "newGroup": "New group",
+      "newTable": "New table",
+      "newField": "New field",
+      "tabPersonal": "Personal",
+      "tabWork": "Work",
+      "tabCompensation": "Compensation",
+      "summaryTitle": "Summary",
+      "summaryDescription": "Configure the summary widget on your people's profile",
+      "fields": "Fields",
+      "addField": "Field",
+      "groupMenu": "Group actions",
+      "editField": "Edit field",
+      "deleteField": "Delete field",
+      "fieldInfo": "Field description",
+      "collapseGroup": "Collapse group",
+      "expandGroup": "Expand group",
+      "fieldName": "Name",
+      "fieldType": "Type",
+      "fieldDescription": "Description",
+      "fieldRequired": "Required",
+      "fieldOptions": "Options",
+      "addOption": "Add option",
+      "removeOption": "Remove option",
+      "createFieldTitle": "New field",
+      "editFieldTitle": "Edit field",
+      "createGroupTitle": "New group",
+      "groupName": "Group name",
+      "renameGroup": "Rename group",
+      "deleteGroup": "Delete group",
+      "typeSystem": "System",
+      "typeSingleLineText": "Single-line text",
+      "typeMultiLineText": "Multi-line text",
+      "typeSingleSelect": "Single choice",
+      "typeMultiSelect": "Multiple choice",
+      "typeDate": "Date",
+      "typeNumber": "Number"
+    },
+    "roles": {
+      "title": "Roles and permissions",
+      "newRole": "New role",
+      "moreActions": "More actions",
+      "columnName": "Name",
+      "columnType": "Type",
+      "columnEmployees": "Employees",
+      "columnDescription": "Description",
+      "typeSystem": "system",
+      "typeCustom": "Custom",
+      "tabCompany": "Company",
+      "tabEmployees": "Employees",
+      "companyDescription": "Access rights applicable to specific actions this role can perform in your company.",
+      "employeesDescription": "Configure which data, and whose data, people in this permission group can access.",
+      "accessNone": "None",
+      "accessView": "View",
+      "accessEdit": "Edit",
+      "accessCustom": "Custom",
+      "showHistory": "Show historical records table",
+      "showHistoryInfo": "Shows the table of past values for the fields in this group.",
+      "section": {
+        "general": "General",
+        "hr": "HR",
+        "reports": "Reports",
+        "settings": "Settings",
+        "personal": "Personal",
+        "work": "Work",
+        "compensation": "Compensation",
+        "absences": "Absences",
+        "documents": "Documents",
+        "workflow": "Workflow",
+        "other": "Other"
+      },
+      "groupHeading": {
+        "homePage": "Home page",
+        "calendar": "Calendar",
+        "employees": "Employees",
+        "tasks": "Tasks",
+        "knowledgeBase": "Knowledge base",
+        "other": "Other"
+      }
+    }
+  },
+  "Permissions": {
+    "home": {
+      "publishAnnouncements": {
+        "label": "Publish announcements and surveys"
+      },
+      "manageCompanyLinks": {
+        "label": "Manage company links"
+      }
+    },
+    "calendar": {
+      "access": {
+        "label": "Allow access to company calendar"
+      },
+      "manageEvents": {
+        "label": "Manage events in the company calendar"
+      },
+      "viewTimeOffRequests": {
+        "label": "View time off requests"
+      },
+      "viewBirthdays": {
+        "label": "View employee birthdays"
+      },
+      "viewFirstWorkingDay": {
+        "label": "View employee first working day"
+      },
+      "viewAnniversaries": {
+        "label": "View employee anniversaries"
+      },
+      "viewProbationEnd": {
+        "label": "View employee probation end"
+      },
+      "viewLastWorkingDay": {
+        "label": "View employee last working day"
+      }
+    },
+    "employees": {
+      "directoryAccess": {
+        "label": "Allow access to the people directory"
+      },
+      "advancedSearch": {
+        "label": "Allow advanced search across your directory",
+        "description": "Advanced search allows filtering by any employee field the user has permission for"
+      },
+      "orgChartAccess": {
+        "label": "Allow access to org charts"
+      },
+      "hire": {
+        "label": "Hire new people into the company",
+        "description": "Can hire new people and see all active and hired employees."
+      },
+      "toggleSystemAccess": {
+        "label": "Enable/disable an employee's system access",
+        "description": "Ability to allow or restrict employees' access to the system."
+      },
+      "sendInvitations": {
+        "label": "Send system invitations"
+      },
+      "resetPasswords": {
+        "label": "Reset passwords"
+      },
+      "viewTerminated": {
+        "label": "View terminated employees",
+        "description": "Can view all terminated employees in the company."
+      },
+      "terminate": {
+        "label": "Terminate people across the company"
+      },
+      "manageOnboarding": {
+        "label": "Manage onboarding",
+        "description": "Can view detailed information about employees going through onboarding."
+      },
+      "manageOffboarding": {
+        "label": "Manage offboarding",
+        "description": "Can view details of employees going through offboarding."
+      },
+      "manageProbation": {
+        "label": "Manage probation",
+        "description": "Ability to see all employees currently on probation."
+      },
+      "manageAtsInbox": {
+        "label": "Manage ATS inbox",
+        "description": "Can view and manage hiring data imported from ATS systems"
+      },
+      "changePhotos": {
+        "label": "Change people's photos"
+      },
+      "delete": {
+        "label": "Delete people from the company"
+      }
+    },
+    "tasks": {
+      "create": {
+        "label": "Create tasks"
+      },
+      "manageAll": {
+        "label": "Manage tasks",
+        "description": "Allow access to view and manage all tasks within the company."
+      }
+    },
+    "knowledgeBase": {
+      "access": {
+        "label": "Access the knowledge base",
+        "description": "Read knowledge base content shared with them or available company-wide"
+      },
+      "manageOwn": {
+        "label": "Create and manage articles and categories they have access to",
+        "description": "Can create, edit and organise knowledge base content, but only in the categories and articles they have access to"
+      },
+      "manageAll": {
+        "label": "Create and manage all articles and categories across the company",
+        "description": "Full control over every knowledge base article and category, with no individual access limits"
+      }
+    },
+    "other": {
+      "manageCompanyRequests": {
+        "label": "View and manage company requests"
+      },
+      "manageOffers": {
+        "label": "Manage offers"
+      }
+    },
+    "hr": {
+      "timeOffCalendarAccess": {
+        "label": "Allow access to the time off schedule",
+        "description": "Ability to view all absences in the company using the schedule"
+      },
+      "approveTimeOff": {
+        "label": "Approve and decline time off",
+        "description": "Allow access to view and manage all employees' absences within the company."
+      },
+      "manageTimeOffPolicies": {
+        "label": "Manage employees' time off policies",
+        "description": "Ability to add and remove time off policies for employees within the company."
+      },
+      "manageEmployeeDocuments": {
+        "label": "Manage employee documents",
+        "description": "Allow access to view, manage and request e-signatures for all employee documents in the company."
+      },
+      "manageWorkflows": {
+        "label": "Manage workflows",
+        "description": "Ability to manage workflows within the company."
+      },
+      "manageTeams": {
+        "label": "Manage teams"
+      },
+      "manageAssets": {
+        "label": "Manage assets"
+      }
+    },
+    "reports": {
+      "createCustom": {
+        "label": "Create custom reports"
+      },
+      "companyReports": {
+        "label": "Company reports",
+        "description": "Select the reports you would like users with this role to access."
+      }
+    },
+    "settings": {
+      "view": {
+        "label": "View settings"
+      },
+      "manageCompanySettings": {
+        "label": "Manage company settings"
+      },
+      "manageRoles": {
+        "label": "Manage roles and permissions"
+      },
+      "manageIntegrations": {
+        "label": "Manage integrations"
+      }
+    },
+    "employeeAbsences": {
+      "balances": {
+        "label": "Time off balances"
+      },
+      "requests": {
+        "label": "Time off requests"
+      }
+    },
+    "employeeDocuments": {
+      "files": {
+        "label": "Documents"
+      }
+    },
+    "employeeWorkflow": {
+      "processes": {
+        "label": "Workflow processes"
+      }
+    },
+    "employeeOther": {
+      "assets": {
+        "label": "Assets"
+      },
+      "notes": {
+        "label": "Notes"
+      }
+    }
   }
 }
