@@ -98,6 +98,7 @@ model Employee {
   reactions         PostReaction[]
   balances          LeaveBalance[]
   leaveRequests     LeaveRequest[]
+  roles             EmployeeRole[]
 }
 
 model Position {
@@ -296,4 +297,115 @@ model CompanyLink {
   label     String
   url       String
   sortOrder Int
+}
+
+enum PeopleFieldTab {
+  PERSONAL
+  WORK
+  COMPENSATION
+}
+
+enum PeopleFieldType {
+  SYSTEM
+  SINGLE_LINE_TEXT
+  MULTI_LINE_TEXT
+  SINGLE_SELECT
+  MULTI_SELECT
+  DATE
+  NUMBER
+}
+
+enum RoleType {
+  SYSTEM
+  CUSTOM
+}
+
+enum PermissionAccess {
+  NONE
+  VIEW
+  EDIT
+}
+
+model PeopleFieldGroup {
+  id              String         @id @default(uuid())
+  tab             PeopleFieldTab
+  slug            String
+  name            String
+  order           Int
+  isSystem        Boolean        @default(false)
+  supportsHistory Boolean        @default(false)
+  fields          PeopleField[]
+
+  @@unique([tab, slug])
+}
+
+model PeopleField {
+  id          String              @id @default(uuid())
+  groupId     String
+  group       PeopleFieldGroup    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  name        String
+  type        PeopleFieldType
+  description String?
+  options     String[]            @default([])
+  isSystem    Boolean             @default(false)
+  isRequired  Boolean             @default(false)
+  isEnabled   Boolean             @default(true)
+  order       Int
+  summary     ProfileSummaryField?
+  permissions RoleFieldPermission[]
+
+  @@index([groupId])
+}
+
+model ProfileSummaryField {
+  id      String      @id @default(uuid())
+  fieldId String      @unique
+  field   PeopleField @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  order   Int
+}
+
+model Role {
+  id               String                @id @default(uuid())
+  name             String
+  description      String?
+  type             RoleType
+  order            Int
+  members          EmployeeRole[]
+  permissions      RolePermission[]
+  fieldPermissions RoleFieldPermission[]
+}
+
+model EmployeeRole {
+  id         String   @id @default(uuid())
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  roleId     String
+  role       Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, roleId])
+  @@index([roleId])
+}
+
+model RolePermission {
+  id      String            @id @default(uuid())
+  roleId  String
+  role    Role              @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  key     String
+  enabled Boolean?
+  access  PermissionAccess?
+  values  String[]          @default([])
+
+  @@unique([roleId, key])
+}
+
+model RoleFieldPermission {
+  id      String           @id @default(uuid())
+  roleId  String
+  role    Role             @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  fieldId String
+  field   PeopleField      @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  access  PermissionAccess
+
+  @@unique([roleId, fieldId])
+  @@index([roleId])
 }

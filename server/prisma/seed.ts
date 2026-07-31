@@ -3,6 +3,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 import { PrismaClient } from '../src/generated/prisma/client';
 import { seedPeople } from './seed-people';
+import { seedSettings } from './seed-settings';
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -593,6 +594,7 @@ async function seedTasks(employeeIds: Map<string, string>) {
 
 async function main() {
   await seedPeople(prisma);
+  await seedSettings(prisma);
   const locationIds = await loadLocationIds();
   await seedPublicHolidays(locationIds);
   await seedCompanyEvents();
