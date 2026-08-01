@@ -42,14 +42,15 @@ services:
       ]
     ports:
       - "${API_PORT:?run via make app-up}:4242"
-    # /items proves migrate deploy + seed finished and the DB answers.
+    # The server only listens after migrate deploy + seed, so a 200 from the
+    # public health route proves the whole startup chain finished.
     healthcheck:
       test:
         [
           "CMD",
           "node",
           "-e",
-          "require('http').get('http://127.0.0.1:4242/items',(r)=>{r.resume();r.on('end',()=>process.exit(r.statusCode>=200&&r.statusCode<400?0:1));}).on('error',()=>process.exit(1))",
+          "require('http').get('http://127.0.0.1:4242/',(r)=>{r.resume();r.on('end',()=>process.exit(r.statusCode>=200&&r.statusCode<400?0:1));}).on('error',()=>process.exit(1))",
         ]
       interval: 5s
       timeout: 5s
