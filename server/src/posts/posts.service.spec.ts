@@ -9,7 +9,7 @@ describe('PostsService', () => {
     post: Record<string, jest.Mock>;
     postReaction: Record<string, jest.Mock>;
   };
-  let currentEmployeeService: { findDemoEmployeeOrThrow: jest.Mock };
+  let currentEmployeeService: { findCurrentOrThrow: jest.Mock };
 
   const currentEmployee = {
     id: 'employee-1',
@@ -43,7 +43,7 @@ describe('PostsService', () => {
       },
     };
     currentEmployeeService = {
-      findDemoEmployeeOrThrow: jest.fn().mockResolvedValue(currentEmployee),
+      findCurrentOrThrow: jest.fn().mockResolvedValue(currentEmployee),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -80,7 +80,7 @@ describe('PostsService', () => {
         ],
       );
 
-      const result = await service.findAll();
+      const result = await service.findAll(currentEmployee.id);
 
       expect(result).toHaveLength(1);
       expect(result[0].author.jobTitle).toBe('Head of HR');
@@ -113,7 +113,11 @@ describe('PostsService', () => {
         { id: 'reaction-new', emoji: '👍', employeeId: currentEmployee.id },
       ]);
 
-      const result = await service.toggleReaction('post-1', '👍');
+      const result = await service.toggleReaction(
+        currentEmployee.id,
+        'post-1',
+        '👍',
+      );
 
       expect(prisma.postReaction.create).toHaveBeenCalledWith({
         data: { postId: 'post-1', employeeId: currentEmployee.id, emoji: '👍' },
@@ -135,7 +139,11 @@ describe('PostsService', () => {
       });
       prisma.postReaction.findMany.mockResolvedValue([]);
 
-      const result = await service.toggleReaction('post-1', '👍');
+      const result = await service.toggleReaction(
+        currentEmployee.id,
+        'post-1',
+        '👍',
+      );
 
       expect(prisma.postReaction.delete).toHaveBeenCalledWith({
         where: { id: 'reaction-existing' },

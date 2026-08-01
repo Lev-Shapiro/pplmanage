@@ -37,9 +37,9 @@ export class TimeOffService {
     }));
   }
 
-  async balances(): Promise<LeaveBalanceDto[]> {
+  async balances(employeeId: string): Promise<LeaveBalanceDto[]> {
     const employee =
-      await this.currentEmployeeService.findDemoEmployeeOrThrow();
+      await this.currentEmployeeService.findCurrentOrThrow(employeeId);
     const leaveTypes = await this.prisma.leaveType.findMany({
       orderBy: { sortOrder: 'asc' },
     });
@@ -59,7 +59,10 @@ export class TimeOffService {
     });
   }
 
-  async createRequest(dto: CreateLeaveRequestDto): Promise<LeaveRequestDto> {
+  async createRequest(
+    employeeId: string,
+    dto: CreateLeaveRequestDto,
+  ): Promise<LeaveRequestDto> {
     const startDate = this.toUtcDate(dto.startDate);
     const endDate = this.toUtcDate(dto.endDate);
     if (endDate.getTime() < startDate.getTime()) {
@@ -76,7 +79,7 @@ export class TimeOffService {
     }
 
     const employee =
-      await this.currentEmployeeService.findDemoEmployeeOrThrow();
+      await this.currentEmployeeService.findCurrentOrThrow(employeeId);
     const request = await this.prisma.leaveRequest.create({
       data: {
         employeeId: employee.id,

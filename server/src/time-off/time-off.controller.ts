@@ -6,6 +6,8 @@ import {
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
+import type { SessionUser } from '../auth/auth.service';
+import { CurrentSession } from '../auth/current-session.decorator';
 import { CreateLeaveRequestDto } from './dto/create-leave-request.dto';
 import { LeaveBalanceDto } from './dto/leave-balance.dto';
 import { LeaveRequestDto } from './dto/leave-request.dto';
@@ -26,14 +28,17 @@ export class TimeOffController {
 
   @Get('balances')
   @ApiOkResponse({ type: LeaveBalanceDto, isArray: true })
-  balances() {
-    return this.timeOffService.balances();
+  balances(@CurrentSession() session: SessionUser) {
+    return this.timeOffService.balances(session.employeeId);
   }
 
   @Post('requests')
   @ApiBody({ type: CreateLeaveRequestDto })
   @ApiCreatedResponse({ type: LeaveRequestDto })
-  createRequest(@Body() dto: CreateLeaveRequestDto) {
-    return this.timeOffService.createRequest(dto);
+  createRequest(
+    @CurrentSession() session: SessionUser,
+    @Body() dto: CreateLeaveRequestDto,
+  ) {
+    return this.timeOffService.createRequest(session.employeeId, dto);
   }
 }

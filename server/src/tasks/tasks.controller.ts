@@ -16,6 +16,8 @@ import {
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
+import type { SessionUser } from '../auth/auth.service';
+import { CurrentSession } from '../auth/current-session.decorator';
 import { CreateTaskCommentDto } from './dto/create-task-comment.dto';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { TaskCountsDto } from './dto/task-counts.dto';
@@ -42,41 +44,45 @@ export class TasksController {
 
   @Get('counts')
   @ApiOkResponse({ type: TaskCountsDto })
-  counts() {
-    return this.tasksService.counts();
+  counts(@CurrentSession() session: SessionUser) {
+    return this.tasksService.counts(session.employeeId);
   }
 
   @Get()
   @ApiQuery({ name: 'filter', type: String, required: false })
   @ApiQuery({ name: 'search', type: String, required: false })
   @ApiOkResponse({ type: TaskDto, isArray: true })
-  list(@Query('filter') filter?: string, @Query('search') search?: string) {
+  list(
+    @CurrentSession() session: SessionUser,
+    @Query('filter') filter?: string,
+    @Query('search') search?: string,
+  ) {
     const resolvedFilter = TASK_FILTERS.includes(filter as TaskFilter)
       ? (filter as TaskFilter)
       : 'todo';
 
-    return this.tasksService.list(resolvedFilter, search);
+    return this.tasksService.list(session.employeeId, resolvedFilter, search);
   }
 
   @Post()
   @ApiBody({ type: CreateTaskDto })
   @ApiCreatedResponse({ type: TaskDto, isArray: true })
-  create(@Body() dto: CreateTaskDto) {
-    return this.tasksService.create(dto);
+  create(@CurrentSession() session: SessionUser, @Body() dto: CreateTaskDto) {
+    return this.tasksService.create(session.employeeId, dto);
   }
 
   @Post(':id/complete')
   @ApiParam({ name: 'id', type: String })
   @ApiOkResponse({ type: TaskDto })
-  complete(@Param('id') id: string) {
-    return this.tasksService.complete(id);
+  complete(@CurrentSession() session: SessionUser, @Param('id') id: string) {
+    return this.tasksService.complete(session.employeeId, id);
   }
 
   @Post(':id/incomplete')
   @ApiParam({ name: 'id', type: String })
   @ApiOkResponse({ type: TaskDto })
-  incomplete(@Param('id') id: string) {
-    return this.tasksService.incomplete(id);
+  incomplete(@CurrentSession() session: SessionUser, @Param('id') id: string) {
+    return this.tasksService.incomplete(session.employeeId, id);
   }
 
   @Get(':id')
@@ -95,8 +101,12 @@ export class TasksController {
   @ApiParam({ name: 'id', type: String })
   @ApiBody({ type: CreateTaskCommentDto })
   @ApiCreatedResponse({ type: TaskDetailDto })
-  addComment(@Param('id') id: string, @Body() dto: CreateTaskCommentDto) {
-    return this.tasksService.addComment(id, dto.body);
+  addComment(
+    @CurrentSession() session: SessionUser,
+    @Param('id') id: string,
+    @Body() dto: CreateTaskCommentDto,
+  ) {
+    return this.tasksService.addComment(session.employeeId, id, dto.body);
   }
 
   @Patch(':id')

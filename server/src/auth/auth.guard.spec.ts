@@ -105,13 +105,14 @@ describe('AuthGuard against the real AuthController metadata', () => {
     } as unknown as ExecutionContext;
   };
 
-  it('permits POST /auth/sign-out with a stale cookie because it is public', async () => {
+  it('rejects POST /auth/sign-out with a stale cookie', async () => {
     // eslint-disable-next-line @typescript-eslint/unbound-method
     const signOutHandler = AuthController.prototype.signOut;
     const context = buildRealContext(signOutHandler);
 
-    await expect(guard.canActivate(context)).resolves.toBe(true);
-    expect(authService.resolveSession).not.toHaveBeenCalled();
+    await expect(guard.canActivate(context)).rejects.toThrow(
+      UnauthorizedException,
+    );
   });
 
   it('still rejects GET /auth/session with a stale cookie', async () => {

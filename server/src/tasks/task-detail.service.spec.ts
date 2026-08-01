@@ -90,7 +90,7 @@ describe('TasksService - detail', () => {
     taskActivity: Record<string, jest.Mock>;
     taskComment: Record<string, jest.Mock>;
   };
-  let currentEmployeeService: { findDemoEmployeeOrThrow: jest.Mock };
+  let currentEmployeeService: { findCurrentOrThrow: jest.Mock };
 
   const currentEmployee: TaskEmployeeRow = {
     id: 'employee-1',
@@ -121,7 +121,7 @@ describe('TasksService - detail', () => {
       },
     };
     currentEmployeeService = {
-      findDemoEmployeeOrThrow: jest.fn().mockResolvedValue(currentEmployee),
+      findCurrentOrThrow: jest.fn().mockResolvedValue(currentEmployee),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -360,7 +360,7 @@ describe('TasksService - detail', () => {
       prisma.task.update.mockResolvedValue(completedRow);
       prisma.taskActivity.create.mockResolvedValue({ id: 'activity-x' });
 
-      await service.complete(taskId);
+      await service.complete(currentEmployee.id, taskId);
 
       expect(prisma.taskActivity.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -376,7 +376,7 @@ describe('TasksService - detail', () => {
       prisma.task.update.mockResolvedValue(reopenedRow);
       prisma.taskActivity.create.mockResolvedValue({ id: 'activity-y' });
 
-      await service.incomplete(taskId);
+      await service.incomplete(currentEmployee.id, taskId);
 
       expect(prisma.taskActivity.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -442,7 +442,11 @@ describe('TasksService - detail', () => {
         id: 'activity-comment-new',
       });
 
-      const result = await service.addComment(taskId, 'Looks good, approving.');
+      const result = await service.addComment(
+        currentEmployee.id,
+        taskId,
+        'Looks good, approving.',
+      );
 
       expect(prisma.taskComment.create).toHaveBeenCalledWith(
         expect.objectContaining({

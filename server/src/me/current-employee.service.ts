@@ -15,15 +15,4 @@ export class CurrentEmployeeService {
     }
     return employee;
   }
-
-  async findDemoEmployeeOrThrow() {
-    const employee = await this.prisma.employee.findFirst({
-      where: { isCurrentUser: true },
-      include: { position: true },
-    });
-    if (!employee) {
-      throw new NotFoundException('Current employee not found');
-    }
-    return employee;
-  }
 }

@@ -7,13 +7,11 @@ import {
   HttpStatus,
   Req,
   Res,
-  UseGuards,
 } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import type { SessionUser } from './auth.service';
-import { AuthGuard } from './auth.guard';
 import { CurrentSession } from './current-session.decorator';
 import { Public } from './public.decorator';
 import { SignInDto } from './dto/sign-in.dto';
@@ -46,7 +44,6 @@ export class AuthController {
     return user;
   }
 
-  @Public()
   @Post('sign-out')
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse()
@@ -65,7 +62,6 @@ export class AuthController {
     response.clearCookie(SESSION_COOKIE_NAME, sessionCookieOptions());
   }
 
-  @UseGuards(AuthGuard)
   @Get('session')
   @ApiOkResponse({ type: SessionUserDto })
   session(@CurrentSession() user: SessionUser): SessionUser {

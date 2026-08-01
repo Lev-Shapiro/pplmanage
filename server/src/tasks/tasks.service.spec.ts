@@ -98,7 +98,7 @@ describe('TasksService', () => {
     taskActivity: Record<string, jest.Mock>;
     taskComment: Record<string, jest.Mock>;
   };
-  let currentEmployeeService: { findDemoEmployeeOrThrow: jest.Mock };
+  let currentEmployeeService: { findCurrentOrThrow: jest.Mock };
 
   const currentEmployee = {
     id: 'employee-1',
@@ -136,7 +136,7 @@ describe('TasksService', () => {
       },
     };
     currentEmployeeService = {
-      findDemoEmployeeOrThrow: jest.fn().mockResolvedValue(currentEmployee),
+      findCurrentOrThrow: jest.fn().mockResolvedValue(currentEmployee),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -198,7 +198,7 @@ describe('TasksService', () => {
     });
 
     it('returns only tasks assigned to the current employee that are not completed', async () => {
-      const result = await service.list('todo');
+      const result = await service.list(currentEmployee.id, 'todo');
 
       expect(result.map((task) => task.id)).toEqual([myOpenTask.id]);
     });
@@ -256,7 +256,7 @@ describe('TasksService', () => {
     });
 
     it('returns only tasks the current employee created for someone else, excluding self-assigned ones', async () => {
-      const result = await service.list('created');
+      const result = await service.list(currentEmployee.id, 'created');
 
       expect(result.map((task) => task.id)).toEqual([createdForSofia.id]);
       expect(result.some((task) => task.id === selfCreatedAndAssigned.id)).toBe(
@@ -313,7 +313,7 @@ describe('TasksService', () => {
     });
 
     it('returns completed tasks assigned to the current employee, newest completion first', async () => {
-      const result = await service.list('completed');
+      const result = await service.list(currentEmployee.id, 'completed');
 
       expect(result.map((task) => task.id)).toEqual([
         completedNew.id,
@@ -388,7 +388,7 @@ describe('TasksService', () => {
     });
 
     it('matches title or description case-insensitively, scoped to the active tab', async () => {
-      const result = await service.list('todo', 'acme');
+      const result = await service.list(currentEmployee.id, 'todo', 'acme');
 
       expect(result.map((task) => task.id).sort()).toEqual(
         [matchesTitle.id, matchesDescription.id].sort(),
@@ -484,9 +484,9 @@ describe('TasksService', () => {
     });
 
     it('returns the to do count unaffected by an unrelated search call', async () => {
-      await service.list('todo', 'acme');
+      await service.list(currentEmployee.id, 'todo', 'acme');
 
-      const result = await service.counts();
+      const result = await service.counts(currentEmployee.id);
 
       expect(result).toEqual({ todo: 3 });
     });
@@ -516,7 +516,7 @@ describe('TasksService', () => {
     it('stamps completedAt and completedById on complete', async () => {
       prisma.task.update.mockResolvedValue(updatedTask);
 
-      await service.complete(taskId);
+      await service.complete(currentEmployee.id, taskId);
 
       expect(prisma.task.update).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -532,7 +532,7 @@ describe('TasksService', () => {
     it('clears completedAt and completedById on incomplete', async () => {
       prisma.task.update.mockResolvedValue(reopenedTask);
 
-      await service.incomplete(taskId);
+      await service.incomplete(currentEmployee.id, taskId);
 
       expect(prisma.task.update).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -560,7 +560,7 @@ describe('TasksService', () => {
           }),
       );
 
-      const created = await service.create({
+      const created = await service.create(currentEmployee.id, {
         title: 'Kickoff call',
         startsOn: '2026-08-01',
         assigneeIds: [sofia.id, daniel.id],
@@ -643,7 +643,7 @@ describe('TasksService', () => {
     });
 
     it('orders by dueOn ascending with nulls last, then startsOn ascending', async () => {
-      const result = await service.list('todo');
+      const result = await service.list(currentEmployee.id, 'todo');
 
       expect(result.map((task) => task.id)).toEqual([
         dueEarly.id,
