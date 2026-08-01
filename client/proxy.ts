@@ -29,7 +29,7 @@ export default function middleware(request: NextRequest) {
 
   if (!hasSession && !isPublicRoute) {
     const signInUrl = new URL('/auth/sign-in', request.url);
-    signInUrl.searchParams.set('next', pathname);
+    signInUrl.searchParams.set('next', pathname + request.nextUrl.search);
     return NextResponse.redirect(signInUrl);
   }
 

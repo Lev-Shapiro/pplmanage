@@ -38,12 +38,12 @@ export function PasswordField({
       </div>
       <div className="relative">
         <input
+          {...props}
           id={id}
           type={visible ? 'text' : 'password'}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           className={cn('w-full rounded-md border border-border bg-field px-3 py-2 pr-10 text-ink', className)}
-          {...props}
         />
         <button
           type="button"

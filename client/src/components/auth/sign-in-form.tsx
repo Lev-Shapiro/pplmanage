@@ -10,6 +10,13 @@ import type { CustomError } from '@/infra/api/custom-instance';
 import { Button } from '@/components/ui/button';
 import { PasswordField } from '@/components/ui/password-field';
 
+function resolveRedirectTarget(next: string | null): string {
+  if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) {
+    return '/';
+  }
+  return next;
+}
+
 export function SignInForm() {
   const t = useTranslations('Auth');
   const router = useRouter();
@@ -29,14 +36,16 @@ export function SignInForm() {
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getAuthControllerSessionQueryKey() });
-          router.push(searchParams.get('next') ?? '/');
+          router.push(resolveRedirectTarget(searchParams.get('next')));
         },
       },
     );
   };
 
   const errorMessage = signIn.isError
-    ? (signIn.error as CustomError).message || t('genericError')
+    ? (signIn.error as CustomError).hasServerMessage
+      ? (signIn.error as CustomError).message
+      : t('genericError')
     : null;
 
   return (
@@ -47,7 +56,9 @@ export function SignInForm() {
         </label>
         <input
           id="email"
+          name="email"
           type="email"
+          autoComplete="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder={t('emailPlaceholder')}
@@ -57,6 +68,8 @@ export function SignInForm() {
 
       <PasswordField
         id="password"
+        name="password"
+        autoComplete="current-password"
         label={t('passwordLabel')}
         labelEndSlot={
           <Link href="/auth/forgot-password" className="text-[12px] font-semibold text-link">
