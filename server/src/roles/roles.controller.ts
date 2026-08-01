@@ -8,6 +8,7 @@ import {
   Put,
 } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiParam, ApiTags } from '@nestjs/swagger';
+import { RequireAdmin } from '../auth/require-admin.decorator';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { PermissionCatalogDto } from './dto/permission-catalog.dto';
 import { RoleDetailDto } from './dto/role-detail.dto';
@@ -17,6 +18,7 @@ import { RolesService } from './roles.service';
 
 @ApiTags('roles')
 @Controller('roles')
+@RequireAdmin()
 export class RolesController {
   constructor(private readonly rolesService: RolesService) {}
 

@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers';
-import type { TaskDetailDto } from '@/api/model';
+import type { SessionUserDto, TaskDetailDto } from '@/api/model';
 import { SESSION_COOKIE_NAME } from '@/shared/session-cookie';
 
 export function getServerApiBaseUrl(): string {
@@ -8,6 +8,25 @@ export function getServerApiBaseUrl(): string {
     throw new Error('SERVER_API_URL or NEXT_PUBLIC_API_URL must be set');
   }
   return baseUrl;
+}
+
+export async function fetchSessionUser(): Promise<SessionUserDto | null> {
+  const sessionCookie = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
+
+  if (!sessionCookie) {
+    return null;
+  }
+
+  const response = await fetch(new URL('/auth/session', getServerApiBaseUrl()), {
+    cache: 'no-store',
+    headers: { Cookie: `${SESSION_COOKIE_NAME}=${sessionCookie}` },
+  });
+
+  if (!response.ok) {
+    return null;
+  }
+
+  return (await response.json()) as SessionUserDto;
 }
 
 export async function fetchTaskDetail(id: string): Promise<TaskDetailDto | null> {
