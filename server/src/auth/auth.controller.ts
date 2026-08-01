@@ -44,6 +44,7 @@ export class AuthController {
     return user;
   }
 
+  @Public()
   @Post('sign-out')
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse()

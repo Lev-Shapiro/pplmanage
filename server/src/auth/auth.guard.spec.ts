@@ -4,6 +4,7 @@ import { AuthGuard } from './auth.guard';
 import { AuthController } from './auth.controller';
 import { AuthService, SessionUser } from './auth.service';
 import { SESSION_COOKIE_NAME } from './session-cookie';
+import { IS_PUBLIC_KEY } from './public.decorator';
 
 describe('AuthGuard', () => {
   let guard: AuthGuard;
@@ -105,14 +106,26 @@ describe('AuthGuard against the real AuthController metadata', () => {
     } as unknown as ExecutionContext;
   };
 
-  it('rejects POST /auth/sign-out with a stale cookie', async () => {
+  it('allows POST /auth/sign-out with a stale cookie because the route is public', async () => {
     // eslint-disable-next-line @typescript-eslint/unbound-method
     const signOutHandler = AuthController.prototype.signOut;
     const context = buildRealContext(signOutHandler);
 
-    await expect(guard.canActivate(context)).rejects.toThrow(
-      UnauthorizedException,
-    );
+    await expect(guard.canActivate(context)).resolves.toBe(true);
+    expect(authService.resolveSession).not.toHaveBeenCalled();
+  });
+
+  it('carries the Public metadata on AuthController.signOut', () => {
+    const realReflector = new Reflector();
+    // eslint-disable-next-line @typescript-eslint/unbound-method
+    const signOutHandler = AuthController.prototype.signOut;
+
+    const isPublic = realReflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+      signOutHandler,
+      AuthController,
+    ]);
+
+    expect(isPublic).toBe(true);
   });
 
   it('still rejects GET /auth/session with a stale cookie', async () => {
