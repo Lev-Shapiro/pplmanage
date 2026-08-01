@@ -141,7 +141,7 @@ export function TopNavbar() {
                   signOut.mutate(undefined, {
                     onSettled: () => {
                       queryClient.clear();
-                      router.push('/auth/sign-in');
+                      window.location.replace('/auth/sign-in');
                     },
                   });
                 }}

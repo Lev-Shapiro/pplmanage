@@ -37,7 +37,11 @@ export default function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/', request.url));
   }
 
-  return handleI18nRouting(request);
+  const response = handleI18nRouting(request);
+  if (!isPublicRoute) {
+    response.headers.set('Cache-Control', 'no-store');
+  }
+  return response;
 }
 
 export const config = {
