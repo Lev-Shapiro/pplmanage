@@ -31,6 +31,7 @@ services:
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/globalcloud
       PORT: "4242"
       NODE_ENV: production
+      SESSION_COOKIE_SECURE: "false"
       SEED_USER_PASSWORD: ${SEED_USER_PASSWORD:-devpassword}
       CORS_ALLOWED_ORIGINS: http://localhost:${CLIENT_PORT:?run via make app-up}
     # The seed refuses NODE_ENV=production, so the seed step alone runs as development.

@@ -11,4 +11,19 @@ export default defineConfig({
     storageState: path.join(__dirname, '.auth', 'admin.json'),
     trace: 'on-first-retry',
   },
+  projects: [
+    {
+      name: 'chromium',
+      use: { browserName: 'chromium' },
+    },
+    {
+      // Regression guard for the Secure-cookie-over-HTTP bug: WebKit drops
+      // Secure cookies on http:// origins while Chromium accepts them, so
+      // this project re-runs the sign-in redirect spec under webkit to
+      // catch a dropped gc_session session cookie that chromium would miss.
+      name: 'webkit-secure-cookie-regression',
+      use: { browserName: 'webkit' },
+      testMatch: /sign-in-redirect\.spec\.ts/,
+    },
+  ],
 });
