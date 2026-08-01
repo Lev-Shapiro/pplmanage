@@ -636,6 +636,16 @@
     "privacyPolicy": "Privacy policy",
     "forgotTitle": "Forgot your password?",
     "forgotDescription": "Password resets are handled by an administrator. Reach out to your company administrator to have your password reset.",
+    "backToSignIn": "Back to sign in",
+    "languageSwitcherLabel": "Language",
+    "languageEnglish": "English",
+    "languageUkrainian": "Українська"
+  },
+  "Legal": {
+    "termsOfUseTitle": "Terms of use",
+    "termsOfUseBody": "Our company's current terms of use are maintained by the People team. Please contact an administrator for the authoritative document.",
+    "privacyPolicyTitle": "Privacy policy",
+    "privacyPolicyBody": "Our company's current privacy policy is maintained by the People team. Please contact an administrator for the authoritative document.",
     "backToSignIn": "Back to sign in"
   }
 }
