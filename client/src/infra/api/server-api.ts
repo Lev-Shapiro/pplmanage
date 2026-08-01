@@ -1,4 +1,6 @@
+import { cookies } from 'next/headers';
 import type { TaskDetailDto } from '@/api/model';
+import { SESSION_COOKIE_NAME } from '@/shared/session-cookie';
 
 export function getServerApiBaseUrl(): string {
   const baseUrl = process.env.SERVER_API_URL ?? process.env.NEXT_PUBLIC_API_URL;
@@ -9,7 +11,11 @@ export function getServerApiBaseUrl(): string {
 }
 
 export async function fetchTaskDetail(id: string): Promise<TaskDetailDto | null> {
-  const response = await fetch(new URL(`/tasks/${id}`, getServerApiBaseUrl()), { cache: 'no-store' });
+  const sessionCookie = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
+  const response = await fetch(new URL(`/tasks/${id}`, getServerApiBaseUrl()), {
+    cache: 'no-store',
+    headers: sessionCookie ? { Cookie: `${SESSION_COOKIE_NAME}=${sessionCookie}` } : undefined,
+  });
 
   if (response.status === 404) {
     return null;
