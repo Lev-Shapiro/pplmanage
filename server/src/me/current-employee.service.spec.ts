@@ -12,6 +12,7 @@ describe('CurrentEmployeeService', () => {
     prisma = {
       employee: {
         findFirst: jest.fn(),
+        findUnique: jest.fn(),
       },
     };
 
@@ -26,29 +27,38 @@ describe('CurrentEmployeeService', () => {
   });
 
   describe('findCurrentOrThrow', () => {
-    it('includes the position relation so the mapped jobTitle is populated', async () => {
-      prisma.employee.findFirst.mockImplementation(
-        (args: { include?: { position?: boolean } }) => ({
-          id: 'employee-1',
-          fullName: 'Lev Shapiro',
-          avatarUrl: null,
-          ...(args?.include?.position
-            ? { position: { name: 'Software Engineer' } }
-            : {}),
-        }),
+    it('resolves the employee by the given id and includes the position relation', async () => {
+      prisma.employee.findUnique.mockImplementation(
+        (args: {
+          where?: { id?: string };
+          include?: { position?: boolean };
+        }) =>
+          args?.where?.id === 'employee-1'
+            ? {
+                id: 'employee-1',
+                fullName: 'Lev Shapiro',
+                avatarUrl: null,
+                ...(args?.include?.position
+                  ? { position: { name: 'Software Engineer' } }
+                  : {}),
+              }
+            : null,
       );
 
-      const employee = await service.findCurrentOrThrow();
+      const employee = await service.findCurrentOrThrow('employee-1');
 
       expect(toEmployeeDto(employee).jobTitle).toBe('Software Engineer');
+      expect(prisma.employee.findUnique).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: 'employee-1' } }),
+      );
     });
 
-    it('throws NotFoundException when no current employee exists', async () => {
-      prisma.employee.findFirst.mockResolvedValue(null);
+    it('throws NotFoundException when no employee exists for the given id', async () => {
+      prisma.employee.findUnique.mockResolvedValue(null);
 
-      await expect(service.findCurrentOrThrow()).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.findCurrentOrThrow('missing-employee-id'),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 });

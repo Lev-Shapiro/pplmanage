@@ -9,6 +9,7 @@ import {
   allPermissionKeys,
   findCatalogItem,
 } from '../src/roles/permission-catalog';
+import { slugifyRoleName } from '../src/roles/role-slug';
 
 type FieldGroupSeed = {
   slug: string;
@@ -270,6 +271,8 @@ const CUSTOM_ROLE_MEMBER_COUNTS = new Map<string, number>([
   ['TechOps', 1],
 ]);
 
+const ADMINISTRATOR_COUNT = 2;
+
 const ALL_PEOPLE_ENABLED_TOGGLE_KEYS = new Set([
   'calendar.access',
   'calendar.viewBirthdays',
@@ -365,6 +368,7 @@ async function seedRoles(prisma: PrismaClient): Promise<Map<string, string>> {
     const record = await prisma.role.create({
       data: {
         name: role.name,
+        slug: slugifyRoleName(role.name),
         description: role.description,
         type: RoleType.SYSTEM,
         order,
@@ -376,7 +380,13 @@ async function seedRoles(prisma: PrismaClient): Promise<Map<string, string>> {
 
   for (const name of CUSTOM_ROLES) {
     const record = await prisma.role.create({
-      data: { name, description: null, type: RoleType.CUSTOM, order },
+      data: {
+        name,
+        slug: slugifyRoleName(name),
+        description: null,
+        type: RoleType.CUSTOM,
+        order,
+      },
     });
     roleIdByName.set(name, record.id);
     order += 1;
@@ -430,8 +440,24 @@ async function seedRoleMembership(
     }
   }
 
-  for (const employee of employeesByName.slice(0, 2)) {
-    memberships.push({ employeeId: employee.id, roleId: administratorsRoleId });
+  const currentUser = await prisma.employee.findFirst({
+    where: { isCurrentUser: true },
+    select: { id: true },
+  });
+
+  const administratorIds = new Set<string>();
+  if (currentUser) {
+    administratorIds.add(currentUser.id);
+  }
+  for (const employee of employeesByName) {
+    if (administratorIds.size >= ADMINISTRATOR_COUNT) {
+      break;
+    }
+    administratorIds.add(employee.id);
+  }
+
+  for (const employeeId of administratorIds) {
+    memberships.push({ employeeId, roleId: administratorsRoleId });
   }
 
   for (const [roleName, count] of CUSTOM_ROLE_MEMBER_COUNTS) {

@@ -8,6 +8,8 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiParam, ApiTags } from '@nestjs/swagger';
+import type { SessionUser } from '../auth/auth.service';
+import { CurrentSession } from '../auth/current-session.decorator';
 import { PostDto } from './dto/post.dto';
 import { ReactionSummaryDto } from './dto/reaction-summary.dto';
 import { ToggleReactionDto } from './dto/toggle-reaction.dto';
@@ -20,8 +22,8 @@ export class PostsController {
 
   @Get()
   @ApiOkResponse({ type: PostDto, isArray: true })
-  findAll() {
-    return this.postsService.findAll();
+  findAll(@CurrentSession() session: SessionUser) {
+    return this.postsService.findAll(session.employeeId);
   }
 
   @Post(':id/reactions')
@@ -29,7 +31,11 @@ export class PostsController {
   @ApiParam({ name: 'id', type: String })
   @ApiBody({ type: ToggleReactionDto })
   @ApiOkResponse({ type: ReactionSummaryDto, isArray: true })
-  toggleReaction(@Param('id') id: string, @Body() dto: ToggleReactionDto) {
-    return this.postsService.toggleReaction(id, dto.emoji);
+  toggleReaction(
+    @CurrentSession() session: SessionUser,
+    @Param('id') id: string,
+    @Body() dto: ToggleReactionDto,
+  ) {
+    return this.postsService.toggleReaction(session.employeeId, id, dto.emoji);
   }
 }

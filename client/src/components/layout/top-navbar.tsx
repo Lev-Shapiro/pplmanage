@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { Bell, ChevronDown, DoorOpen, Lightbulb, Plus } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Bell, ChevronDown, DoorOpen, Lightbulb, LogOut, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
+import { useAuthControllerSignOut } from '@/api/auth/auth';
 import { useMeControllerGetMe } from '@/api/me/me';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -21,9 +23,12 @@ const QUICK_ADD_ITEMS = [
 
 export function TopNavbar() {
   const t = useTranslations('Navbar');
+  const tAuth = useTranslations('Auth');
   const router = useRouter();
+  const queryClient = useQueryClient();
   const isHydrated = useIsHydrated();
   const { openRequestTimeOff } = useRequestTimeOff();
+  const signOut = useAuthControllerSignOut();
 
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -123,9 +128,29 @@ export function TopNavbar() {
             </Button>
           }
         >
-          <div className="flex flex-col gap-0.5 px-3 py-3">
-            <span className="text-sm font-semibold text-ink">{fullName}</span>
-            <span className="text-[12px] text-muted">{me?.jobTitle ?? ''}</span>
+          <div className="flex flex-col">
+            <div className="flex flex-col gap-0.5 px-3 py-3">
+              <span className="text-sm font-semibold text-ink">{fullName}</span>
+              <span className="text-[12px] text-muted">{me?.jobTitle ?? ''}</span>
+            </div>
+            <div className="border-t border-border py-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileOpen(false);
+                  signOut.mutate(undefined, {
+                    onSettled: () => {
+                      queryClient.clear();
+                      window.location.replace('/auth/sign-in');
+                    },
+                  });
+                }}
+                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm font-medium text-ink hover:bg-canvas"
+              >
+                <LogOut size={14} aria-hidden="true" className="text-muted" />
+                {tAuth('signOut')}
+              </button>
+            </div>
           </div>
         </Popover>
       </div>

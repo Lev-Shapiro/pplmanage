@@ -3,7 +3,6 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { notFound } from 'next/navigation';
 import { Inter } from 'next/font/google';
 import { routing } from '@/i18n/routing';
-import { AppShell } from '@/components/layout/app-shell';
 import { cookies } from 'next/headers';
 import { parseTheme, THEME_COOKIE } from '@/components/layout/theme-storage';
 import { Providers } from '../providers';
@@ -36,9 +35,7 @@ export default async function RootLayout({
     <html lang={locale} data-theme={theme} className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>
-          <Providers>
-            <AppShell>{children}</AppShell>
-          </Providers>
+          <Providers>{children}</Providers>
         </NextIntlClientProvider>
       </body>
     </html>

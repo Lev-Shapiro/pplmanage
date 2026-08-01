@@ -1,5 +1,7 @@
 import { Controller, Get, Header, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiQuery, ApiTags } from '@nestjs/swagger';
+import type { SessionUser } from '../auth/auth.service';
+import { CurrentSession } from '../auth/current-session.decorator';
 import { CalendarEventsService } from './calendar-events.service';
 import { CalendarFiltersService } from './calendar-filters.service';
 import { CalendarIcalService } from './calendar-ical.service';
@@ -129,8 +131,8 @@ export class CalendarController {
   @Get('my')
   @ApiQuery({ name: 'month', type: String, required: false })
   @ApiOkResponse({ type: CalendarEventsMonthDto })
-  my(@Query('month') month?: string) {
-    return this.eventsService.myMonth(month);
+  my(@CurrentSession() session: SessionUser, @Query('month') month?: string) {
+    return this.eventsService.myMonth(session.employeeId, month);
   }
 
   @Get('filters')

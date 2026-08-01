@@ -36,7 +36,9 @@ describe('CalendarEventsService', () => {
         { provide: PrismaService, useValue: prisma },
         {
           provide: CurrentEmployeeService,
-          useValue: { findCurrentOrThrow: jest.fn().mockResolvedValue(sofia) },
+          useValue: {
+            findCurrentOrThrow: jest.fn().mockResolvedValue(sofia),
+          },
         },
       ],
     }).compile();
@@ -152,7 +154,7 @@ describe('CalendarEventsService', () => {
   });
 
   it('scopes the My view to the current employee', async () => {
-    await service.myMonth('2026-07');
+    await service.myMonth(sofia.id, '2026-07');
 
     expect(prisma.employee.findMany).toHaveBeenCalledWith(
       expect.objectContaining({

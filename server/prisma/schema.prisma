@@ -99,6 +99,7 @@ model Employee {
   balances          LeaveBalance[]
   leaveRequests     LeaveRequest[]
   roles             EmployeeRole[]
+  account           UserAccount?
 }
 
 model Position {
@@ -367,6 +368,7 @@ model ProfileSummaryField {
 model Role {
   id               String                @id @default(uuid())
   name             String
+  slug             String                @unique
   description      String?
   type             RoleType
   order            Int
@@ -408,4 +410,31 @@ model RoleFieldPermission {
 
   @@unique([roleId, fieldId])
   @@index([roleId])
+}
+
+model UserAccount {
+  id             String    @id @default(uuid())
+  employeeId     String    @unique
+  employee       Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  email          String    @unique
+  passwordHash   String
+  isActive       Boolean   @default(true)
+  failedAttempts Int       @default(0)
+  lockedUntil    DateTime?
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
+  sessions       Session[]
+}
+
+model Session {
+  id         String      @id @default(uuid())
+  tokenHash  String      @unique
+  accountId  String
+  account    UserAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  lastSeenAt DateTime    @default(now())
+  createdAt  DateTime    @default(now())
+  userAgent  String?
+
+  @@index([accountId])
 }

@@ -1,5 +1,10 @@
-import { BadRequestException, ForbiddenException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../shared/database/prisma.service';
 import { RolesService } from './roles.service';
 
@@ -232,6 +237,25 @@ describe('RolesService', () => {
       });
 
       expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('create', () => {
+    it('translates a slug unique-constraint violation into ConflictException', async () => {
+      prisma.role.aggregate = jest
+        .fn()
+        .mockResolvedValue({ _max: { order: 0 } });
+      prisma.role.create.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+          code: 'P2002',
+          clientVersion: '6.0.0',
+          meta: { target: ['slug'] },
+        }),
+      );
+
+      await expect(service.create({ name: 'sales!' })).rejects.toThrow(
+        ConflictException,
+      );
     });
   });
 

@@ -5,9 +5,9 @@ import { PrismaService } from '../shared/database/prisma.service';
 export class CurrentEmployeeService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findCurrentOrThrow() {
-    const employee = await this.prisma.employee.findFirst({
-      where: { isCurrentUser: true },
+  async findCurrentOrThrow(employeeId: string) {
+    const employee = await this.prisma.employee.findUnique({
+      where: { id: employeeId },
       include: { position: true },
     });
     if (!employee) {

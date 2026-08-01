@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AuthModule } from './auth/auth.module';
 import { CalendarModule } from './calendar/calendar.module';
 import { CompanyLinksModule } from './company-links/company-links.module';
 import { EmployeesModule } from './employees/employees.module';
@@ -17,6 +18,7 @@ import { TimeOffModule } from './time-off/time-off.module';
 @Module({
   imports: [
     PrismaModule,
+    AuthModule,
     ItemsModule,
     MeModule,
     EmployeesModule,

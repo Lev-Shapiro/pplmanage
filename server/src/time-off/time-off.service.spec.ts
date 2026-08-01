@@ -192,7 +192,7 @@ describe('TimeOffService', () => {
     });
 
     it('returns one entry per leave type ordered by sortOrder, defaulting missing rows to 0/0', async () => {
-      const result = await service.balances();
+      const result = await service.balances(currentEmployee.id);
 
       expect(result).toHaveLength(3);
       expect(result.map((entry) => entry.leaveType.id)).toEqual([
@@ -203,7 +203,9 @@ describe('TimeOffService', () => {
       expect(result[0]).toMatchObject({ availableDays: 7.84, usedDays: 0 });
       expect(result[1]).toMatchObject({ availableDays: 0, usedDays: 0 });
       expect(result[2]).toMatchObject({ availableDays: 5, usedDays: 0 });
-      expect(currentEmployeeService.findCurrentOrThrow).toHaveBeenCalled();
+      expect(currentEmployeeService.findCurrentOrThrow).toHaveBeenCalledWith(
+        currentEmployee.id,
+      );
     });
   });
 
@@ -221,7 +223,7 @@ describe('TimeOffService', () => {
       prisma.leaveType.findUnique.mockResolvedValue(paidLeave);
 
       await expect(
-        service.createRequest({
+        service.createRequest(currentEmployee.id, {
           leaveTypeId: paidLeave.id,
           startDate: '2026-08-05',
           endDate: '2026-08-01',
@@ -235,7 +237,7 @@ describe('TimeOffService', () => {
       prisma.leaveType.findUnique.mockResolvedValue(null);
 
       await expect(
-        service.createRequest({
+        service.createRequest(currentEmployee.id, {
           leaveTypeId: 'missing-leave-type',
           startDate: '2026-08-01',
           endDate: '2026-08-05',

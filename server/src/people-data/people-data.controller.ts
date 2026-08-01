@@ -10,6 +10,7 @@ import {
   Put,
 } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiParam, ApiTags } from '@nestjs/swagger';
+import { RequireAdmin } from '../auth/require-admin.decorator';
 import { PeopleFieldTab } from '../generated/prisma/client';
 import {
   CreatePeopleFieldDto,
@@ -30,6 +31,7 @@ import { PeopleDataService } from './people-data.service';
 
 @ApiTags('people-data')
 @Controller('people-data')
+@RequireAdmin()
 export class PeopleDataController {
   constructor(private readonly peopleDataService: PeopleDataService) {}
 

@@ -1,6 +1,7 @@
 export interface CustomError extends Error {
   statusCode?: number;
   data?: unknown;
+  hasServerMessage?: boolean;
 }
 
 function getBaseUrl(): string {
@@ -29,20 +30,26 @@ export const customInstance = async <T>(
   const response = await fetch(urlWithParams.toString(), {
     ...rest,
     cache: 'no-store',
+    credentials: 'include',
   });
 
   const body = [204, 205, 304].includes(response.status) ? null : await response.text();
   const data = (body ? JSON.parse(body) : {}) as unknown;
 
   if (!response.ok) {
-    const message =
-      data && typeof data === 'object' && 'message' in data && typeof (data as { message?: unknown }).message === 'string'
-        ? (data as { message: string }).message
-        : 'Network response was not ok';
+    const hasServerMessage =
+      data !== null &&
+      typeof data === 'object' &&
+      'message' in data &&
+      typeof (data as { message?: unknown }).message === 'string';
+    const message = hasServerMessage
+      ? (data as { message: string }).message
+      : 'Network response was not ok';
 
     const error = new Error(message) as CustomError;
     error.statusCode = response.status;
     error.data = data;
+    error.hasServerMessage = hasServerMessage;
     throw error;
   }
 

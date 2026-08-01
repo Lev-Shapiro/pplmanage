@@ -11,3 +11,4 @@ test-results/
 # generated OpenAPI doc (regenerate with `npm run export:openapi` in server/)
 /swagger/
 .claude/qa-verifier
+e2e/.auth/

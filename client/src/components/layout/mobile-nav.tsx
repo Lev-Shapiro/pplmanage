@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ChevronDown, ChevronRight, Menu, Settings } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import { useIsAdmin } from '@/components/auth/use-is-admin';
 import { Button } from '@/components/ui/button';
 import { useIsHydrated } from '@/shared/use-is-hydrated';
 import { NAV_ITEMS, PEOPLE_SUBMENU_ITEMS } from './nav-items';
@@ -14,6 +15,7 @@ export function MobileNav() {
   const tSidebar = useTranslations('Sidebar');
   const tSettings = useTranslations('Settings');
   const isHydrated = useIsHydrated();
+  const isAdmin = useIsAdmin();
   const [isOpen, setIsOpen] = useState(false);
   const [isPeopleExpanded, setIsPeopleExpanded] = useState(false);
 
@@ -100,15 +102,17 @@ export function MobileNav() {
               );
             })}
 
-            <Link
-              href="/settings"
-              prefetch={false}
-              onClick={() => setIsOpen(false)}
-              className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-ink hover:bg-canvas"
-            >
-              <Settings size={18} aria-hidden="true" className="text-primary" />
-              {tSettings('title')}
-            </Link>
+            {isAdmin && (
+              <Link
+                href="/settings"
+                prefetch={false}
+                onClick={() => setIsOpen(false)}
+                className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-ink hover:bg-canvas"
+              >
+                <Settings size={18} aria-hidden="true" className="text-primary" />
+                {tSettings('title')}
+              </Link>
+            )}
           </nav>
         </div>
       )}
