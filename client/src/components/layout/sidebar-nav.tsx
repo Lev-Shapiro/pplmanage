@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { ChevronRight, PanelLeftClose, PanelLeftOpen, Settings } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
@@ -46,8 +46,21 @@ export function SidebarNav({ className }: SidebarNavProps) {
 
           if (item.labelKey === 'people') {
             return (
-              <div key={item.href} className="flex items-center gap-1">
-                <SidebarNavLink item={item} label={label} isActive={isActive} isCollapsed={isCollapsed} className="flex-1" />
+              <div
+                key={item.href}
+                className={cn(
+                  'flex items-center gap-1 rounded-[4px]',
+                  isActive ? 'bg-canvas' : 'hover:bg-canvas',
+                )}
+              >
+                <PeopleNavLink
+                  item={item}
+                  label={label}
+                  isActive={isActive}
+                  isCollapsed={isCollapsed}
+                  isOpen={isPeopleOpen}
+                  onToggle={() => setIsPeopleOpen((value) => !value)}
+                />
                 {!isCollapsed && (
                   <Popover
                     open={isPeopleOpen}
@@ -58,6 +71,8 @@ export function SidebarNav({ className }: SidebarNavProps) {
                         size="icon"
                         icon={ChevronRight}
                         aria-label={tSidebar('peopleSubmenuToggle')}
+                        aria-haspopup="true"
+                        aria-expanded={isPeopleOpen}
                         onClick={() => setIsPeopleOpen((value) => !value)}
                         disabled={!isHydrated}
                       />
@@ -132,6 +147,44 @@ function SidebarNavLink({ item, label, isActive, isCollapsed, className }: Sideb
         isActive ? 'bg-canvas font-bold text-ink' : 'font-medium text-muted',
         isCollapsed && 'justify-center px-0',
         className,
+      )}
+    >
+      <Icon size={14} aria-hidden="true" className={cn(isActive && 'text-primary')} />
+      <span className={cn(isCollapsed && 'sr-only')}>{label}</span>
+    </Link>
+  );
+}
+
+interface PeopleNavLinkProps {
+  item: NavItem;
+  label: string;
+  isActive: boolean;
+  isCollapsed: boolean;
+  isOpen: boolean;
+  onToggle: () => void;
+}
+
+function PeopleNavLink({ item, label, isActive, isCollapsed, isOpen, onToggle }: PeopleNavLinkProps) {
+  const Icon = item.icon;
+
+  function handleClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (isCollapsed) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    onToggle();
+  }
+
+  return (
+    <Link
+      href={item.href}
+      prefetch={false}
+      onClick={handleClick}
+      aria-haspopup={isCollapsed ? undefined : 'true'}
+      aria-expanded={isCollapsed ? undefined : isOpen}
+      className={cn(
+        'flex flex-1 items-center gap-[10px] px-2 py-1.5 text-sm',
+        isActive ? 'font-bold text-ink' : 'font-medium text-muted',
+        isCollapsed && 'justify-center px-0',
       )}
     >
       <Icon size={14} aria-hidden="true" className={cn(isActive && 'text-primary')} />

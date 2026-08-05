@@ -12,3 +12,5 @@ test-results/
 /swagger/
 .claude/qa-verifier
 e2e/.auth/
+
+/**/deploy-*.sh

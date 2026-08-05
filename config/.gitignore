@@ -1,2 +1,4 @@
 profiles/**/.env
 profiles/**/.env.override
+
+./deploy-envs.sh
