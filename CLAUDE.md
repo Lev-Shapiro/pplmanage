@@ -15,7 +15,7 @@ Never read, edit, or traverse the repo-root `config/` dir (a PreToolUse hook als
 - `app-session` — sets up a ready-to-run app session for usability testing and hands it to the caller.
 - `debugger` — turns a problem into the smallest failing test. Invoke in **orchestrated mode** ("return the test, do not chain") when you own the next handoff. Server bugs → jest unit test. Client/UI bugs → Playwright e2e.
 - `tech-lead` — owns the fix once a failing test exists. Diagnoses root cause, delegates implementation to `engineer`. The ONLY agent that may call `engineer`. Verifies green. Hand it the test path, the assertion, the observed failure, and the suspected files — nothing more.
-- `qa-verifier` — the objective QA gate. Drives the already-authenticated `app-session` Preview, runs the acceptance checks it derives from the task + diff, captures evidence (screenshots / network / console), and returns a PASS/FAIL/BLOCKED verdict + report. Live verification — NOT durable tests (`debugger`) and NOT felt human experience (`student-user`). Receive-and-drive only: never starts/stops the app or logs in.
+- `qa-verifier` — the objective QA gate. Drives the already-authenticated `app-session` Preview, runs the acceptance checks it derives from the task + diff, captures evidence (screenshots / network / console), and returns a PASS/FAIL/BLOCKED verdict + report. Live verification — NOT durable tests (`debugger`) and NOT felt human experience. Receive-and-drive only: never starts/stops the app or logs in.
 
 ## Parallel sessions
 
