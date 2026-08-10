@@ -37,6 +37,8 @@ import {
 const PER_PAGE = 24;
 const EMPTY_VALUE = 'empty';
 const NOT_EMPTY_VALUE = 'not empty';
+const MATCHES_NO_EMPLOYEE: Prisma.EmployeeWhereInput = { id: { in: [] } };
+const MATCHES_EVERY_EMPLOYEE: Prisma.EmployeeWhereInput = {};
 
 function buildFilterCondition(
   values: string[] | undefined,
@@ -129,7 +131,12 @@ function buildWhere(query: DirectoryQueryDto): Prisma.EmployeeWhereInput {
       { jobLevel: null },
       { jobLevel: { not: null } },
     ),
-    buildFilterCondition(query.status, statusCondition, { OR: [] }, {}),
+    buildFilterCondition(
+      query.status,
+      statusCondition,
+      MATCHES_NO_EMPLOYEE,
+      MATCHES_EVERY_EMPLOYEE,
+    ),
     buildFilterCondition(
       query.manager,
       (names) => ({ manager: { fullName: { in: names } } }),
