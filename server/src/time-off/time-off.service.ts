@@ -90,6 +90,13 @@ export class TimeOffService {
       },
     });
 
+    await this.deductLeaveBalance(
+      employee.id,
+      leaveType.id,
+      startDate,
+      endDate,
+    );
+
     return {
       id: request.id,
       leaveType: toLeaveTypeDto(leaveType),
@@ -97,6 +104,64 @@ export class TimeOffService {
       endDate: this.formatUtcDate(request.endDate),
       status: request.status,
     };
+  }
+
+  private async deductLeaveBalance(
+    employeeId: string,
+    leaveTypeId: string,
+    startDate: Date,
+    endDate: Date,
+  ): Promise<void> {
+    const balance = await this.prisma.leaveBalance.findUnique({
+      where: { employeeId_leaveTypeId: { employeeId, leaveTypeId } },
+    });
+    if (!balance) {
+      return;
+    }
+
+    const businessDays = await this.countBusinessDays(startDate, endDate);
+
+    await this.prisma.leaveBalance.update({
+      where: { id: balance.id },
+      data: {
+        availableDays: Number(balance.availableDays) - businessDays,
+        usedDays: Number(balance.usedDays) + businessDays,
+      },
+    });
+  }
+
+  private async countBusinessDays(
+    startDate: Date,
+    endDate: Date,
+  ): Promise<number> {
+    const holidays = await this.prisma.publicHoliday.findMany({
+      where: {
+        country: 'Ukraine',
+        date: { gte: startDate, lte: endDate },
+      },
+    });
+    const holidayDates = new Set(
+      holidays
+        .filter((holiday) => holiday.country === 'Ukraine')
+        .map((holiday) => this.formatUtcDate(holiday.date)),
+    );
+
+    let businessDays = 0;
+    for (
+      let time = startDate.getTime();
+      time <= endDate.getTime();
+      time += 24 * 60 * 60 * 1000
+    ) {
+      const date = new Date(time);
+      const weekdayIndex = date.getUTCDay();
+      const isWeekend = weekdayIndex === 0 || weekdayIndex === 6;
+      const isHoliday = holidayDates.has(this.formatUtcDate(date));
+      if (!isWeekend && !isHoliday) {
+        businessDays += 1;
+      }
+    }
+
+    return businessDays;
   }
 
   private toUtcDate(value: string): Date {
