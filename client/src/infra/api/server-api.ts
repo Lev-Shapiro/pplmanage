@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers';
-import type { SessionUserDto, TaskDetailDto } from '@/api/model';
+import type { PersonProfileDto, SessionUserDto, TaskDetailDto } from '@/api/model';
 import { SESSION_COOKIE_NAME } from '@/shared/session-cookie';
 
 export function getServerApiBaseUrl(): string {
@@ -45,4 +45,22 @@ export async function fetchTaskDetail(id: string): Promise<TaskDetailDto | null>
   }
 
   return (await response.json()) as TaskDetailDto;
+}
+
+export async function fetchPersonProfile(id: string): Promise<PersonProfileDto | null> {
+  const sessionCookie = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
+  const response = await fetch(new URL(`/people/${id}`, getServerApiBaseUrl()), {
+    cache: 'no-store',
+    headers: sessionCookie ? { Cookie: `${SESSION_COOKIE_NAME}=${sessionCookie}` } : undefined,
+  });
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch person ${id}: ${response.status}`);
+  }
+
+  return (await response.json()) as PersonProfileDto;
 }
