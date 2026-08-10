@@ -10,6 +10,7 @@ describe('TimeOffService', () => {
     leaveRequest: Record<string, jest.Mock>;
     leaveType: Record<string, jest.Mock>;
     leaveBalance: Record<string, jest.Mock>;
+    publicHoliday: Record<string, jest.Mock>;
   };
   let currentEmployeeService: { findCurrentOrThrow: jest.Mock };
 
@@ -31,6 +32,12 @@ describe('TimeOffService', () => {
         findUnique: jest.fn(),
       },
       leaveBalance: {
+        findMany: jest.fn(),
+        findFirst: jest.fn(),
+        findUnique: jest.fn(),
+        update: jest.fn(),
+      },
+      publicHoliday: {
         findMany: jest.fn(),
       },
     };
@@ -245,6 +252,417 @@ describe('TimeOffService', () => {
       ).rejects.toThrow(NotFoundException);
 
       expect(prisma.leaveRequest.create).not.toHaveBeenCalled();
+    });
+
+    const existingBalance = {
+      id: 'balance-1',
+      employeeId: currentEmployee.id,
+      leaveTypeId: paidLeave.id,
+      availableDays: 20,
+      usedDays: 0,
+    };
+
+    beforeEach(() => {
+      prisma.leaveType.findUnique.mockResolvedValue(paidLeave);
+      prisma.leaveBalance.findFirst.mockResolvedValue(existingBalance);
+      prisma.leaveBalance.findUnique.mockResolvedValue(existingBalance);
+      prisma.leaveBalance.update.mockResolvedValue(existingBalance);
+      prisma.publicHoliday.findMany.mockResolvedValue([]);
+    });
+
+    it('deducts the leave balance immediately for a pending request, counting only business days', async () => {
+      const startDate = new Date('2026-08-03T00:00:00.000Z');
+      const endDate = new Date('2026-08-07T00:00:00.000Z');
+      prisma.leaveRequest.create.mockResolvedValue({
+        id: 'request-1',
+        status: 'PENDING',
+        startDate,
+        endDate,
+      });
+
+      await service.createRequest(currentEmployee.id, {
+        leaveTypeId: paidLeave.id,
+        startDate: '2026-08-03',
+        endDate: '2026-08-07',
+      });
+
+      // 2026-08-03 (Mon) through 2026-08-07 (Fri): 5 calendar days, no weekend in range.
+      expect(prisma.leaveBalance.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            availableDays: 15,
+            usedDays: 5,
+          }) as Record<string, unknown>,
+        }),
+      );
+    });
+
+    it('excludes weekend days from the deducted business-day count', async () => {
+      const startDate = new Date('2026-08-03T00:00:00.000Z');
+      const endDate = new Date('2026-08-10T00:00:00.000Z');
+      prisma.leaveRequest.create.mockResolvedValue({
+        id: 'request-2',
+        status: 'PENDING',
+        startDate,
+        endDate,
+      });
+
+      await service.createRequest(currentEmployee.id, {
+        leaveTypeId: paidLeave.id,
+        startDate: '2026-08-03',
+        endDate: '2026-08-10',
+      });
+
+      // 2026-08-03 (Mon) through 2026-08-10 (Mon): 8 calendar days, minus
+      // Sat 2026-08-08 and Sun 2026-08-09 => 6 business days.
+      expect(prisma.leaveBalance.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            availableDays: 14,
+            usedDays: 6,
+          }) as Record<string, unknown>,
+        }),
+      );
+    });
+
+    it('excludes Ukrainian public holidays from the deducted business-day count', async () => {
+      prisma.publicHoliday.findMany.mockResolvedValue([
+        {
+          id: 'holiday-1',
+          name: 'Test Holiday',
+          date: new Date('2026-08-06T00:00:00.000Z'),
+          country: 'Ukraine',
+          locationId: null,
+        },
+      ]);
+      const startDate = new Date('2026-08-03T00:00:00.000Z');
+      const endDate = new Date('2026-08-07T00:00:00.000Z');
+      prisma.leaveRequest.create.mockResolvedValue({
+        id: 'request-3',
+        status: 'PENDING',
+        startDate,
+        endDate,
+      });
+
+      await service.createRequest(currentEmployee.id, {
+        leaveTypeId: paidLeave.id,
+        startDate: '2026-08-03',
+        endDate: '2026-08-07',
+      });
+
+      // 2026-08-03 (Mon) through 2026-08-07 (Fri): 5 business days, minus
+      // the Ukrainian public holiday on Thu 2026-08-06 => 4 business days.
+      expect(prisma.leaveBalance.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            availableDays: 16,
+            usedDays: 4,
+          }) as Record<string, unknown>,
+        }),
+      );
+    });
+
+    it('deducts zero business days when the range is fully weekend', async () => {
+      const startDate = new Date('2026-08-01T00:00:00.000Z');
+      const endDate = new Date('2026-08-02T00:00:00.000Z');
+      prisma.leaveRequest.create.mockResolvedValue({
+        id: 'request-weekend-only',
+        status: 'PENDING',
+        startDate,
+        endDate,
+      });
+
+      await service.createRequest(currentEmployee.id, {
+        leaveTypeId: paidLeave.id,
+        startDate: '2026-08-01',
+        endDate: '2026-08-02',
+      });
+
+      // 2026-08-01 (Sat) through 2026-08-02 (Sun): both weekend => 0 business days.
+      expect(prisma.leaveBalance.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            availableDays: 20,
+            usedDays: 0,
+          }) as Record<string, unknown>,
+        }),
+      );
+    });
+
+    it('deducts a single day for a one-day weekday request', async () => {
+      const startDate = new Date('2026-08-03T00:00:00.000Z');
+      const endDate = new Date('2026-08-03T00:00:00.000Z');
+      prisma.leaveRequest.create.mockResolvedValue({
+        id: 'request-single-weekday',
+        status: 'PENDING',
+        startDate,
+        endDate,
+      });
+
+      await service.createRequest(currentEmployee.id, {
+        leaveTypeId: paidLeave.id,
+        startDate: '2026-08-03',
+        endDate: '2026-08-03',
+      });
+
+      // 2026-08-03 is a Monday => 1 business day.
+      expect(prisma.leaveBalance.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            availableDays: 19,
+            usedDays: 1,
+          }) as Record<string, unknown>,
+        }),
+      );
+    });
+
+    it('deducts zero days for a one-day weekend request', async () => {
+      const startDate = new Date('2026-08-01T00:00:00.000Z');
+      const endDate = new Date('2026-08-01T00:00:00.000Z');
+      prisma.leaveRequest.create.mockResolvedValue({
+        id: 'request-single-weekend',
+        status: 'PENDING',
+        startDate,
+        endDate,
+      });
+
+      await service.createRequest(currentEmployee.id, {
+        leaveTypeId: paidLeave.id,
+        startDate: '2026-08-01',
+        endDate: '2026-08-01',
+      });
+
+      // 2026-08-01 is a Saturday => 0 business days.
+      expect(prisma.leaveBalance.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            availableDays: 20,
+            usedDays: 0,
+          }) as Record<string, unknown>,
+        }),
+      );
+    });
+
+    it('does not double-exclude a Ukrainian holiday that falls on a weekend', async () => {
+      prisma.publicHoliday.findMany.mockResolvedValue([
+        {
+          id: 'holiday-weekend',
+          name: 'Weekend Holiday',
+          date: new Date('2026-08-01T00:00:00.000Z'),
+          country: 'Ukraine',
+          locationId: null,
+        },
+      ]);
+      const startDate = new Date('2026-07-31T00:00:00.000Z');
+      const endDate = new Date('2026-08-03T00:00:00.000Z');
+      prisma.leaveRequest.create.mockResolvedValue({
+        id: 'request-holiday-on-weekend',
+        status: 'PENDING',
+        startDate,
+        endDate,
+      });
+
+      await service.createRequest(currentEmployee.id, {
+        leaveTypeId: paidLeave.id,
+        startDate: '2026-07-31',
+        endDate: '2026-08-03',
+      });
+
+      // 2026-07-31 (Fri) through 2026-08-03 (Mon): Sat 08-01 is both a
+      // weekend and a Ukrainian holiday, excluded only once => Fri + Mon
+      // remain, so 2 business days.
+      expect(prisma.leaveBalance.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            availableDays: 18,
+            usedDays: 2,
+          }) as Record<string, unknown>,
+        }),
+      );
+    });
+
+    it('does not exclude a holiday from a country other than Ukraine', async () => {
+      prisma.publicHoliday.findMany.mockResolvedValue([
+        {
+          id: 'holiday-poland',
+          name: 'Polish Holiday',
+          date: new Date('2026-08-05T00:00:00.000Z'),
+          country: 'Poland',
+          locationId: null,
+        },
+      ]);
+      const startDate = new Date('2026-08-03T00:00:00.000Z');
+      const endDate = new Date('2026-08-07T00:00:00.000Z');
+      prisma.leaveRequest.create.mockResolvedValue({
+        id: 'request-non-ukraine-holiday',
+        status: 'PENDING',
+        startDate,
+        endDate,
+      });
+
+      await service.createRequest(currentEmployee.id, {
+        leaveTypeId: paidLeave.id,
+        startDate: '2026-08-03',
+        endDate: '2026-08-07',
+      });
+
+      // 2026-08-03 (Mon) through 2026-08-07 (Fri): 5 business days, the
+      // Polish holiday on 2026-08-05 is not Ukrainian so it stays counted.
+      expect(prisma.leaveBalance.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            availableDays: 15,
+            usedDays: 5,
+          }) as Record<string, unknown>,
+        }),
+      );
+    });
+
+    it('creates the request without touching the balance when no balance row exists', async () => {
+      prisma.leaveBalance.findFirst.mockResolvedValue(null);
+      prisma.leaveBalance.findUnique.mockResolvedValue(null);
+      const startDate = new Date('2026-08-03T00:00:00.000Z');
+      const endDate = new Date('2026-08-03T00:00:00.000Z');
+      prisma.leaveRequest.create.mockResolvedValue({
+        id: 'request-no-balance',
+        status: 'PENDING',
+        startDate,
+        endDate,
+      });
+
+      const result = await service.createRequest(currentEmployee.id, {
+        leaveTypeId: paidLeave.id,
+        startDate: '2026-08-03',
+        endDate: '2026-08-03',
+      });
+
+      expect(result.id).toBe('request-no-balance');
+      expect(prisma.leaveRequest.create).toHaveBeenCalled();
+      expect(prisma.leaveBalance.update).not.toHaveBeenCalled();
+    });
+
+    it('counts business days correctly across a month boundary', async () => {
+      const startDate = new Date('2026-08-31T00:00:00.000Z');
+      const endDate = new Date('2026-09-02T00:00:00.000Z');
+      prisma.leaveRequest.create.mockResolvedValue({
+        id: 'request-month-boundary',
+        status: 'PENDING',
+        startDate,
+        endDate,
+      });
+
+      await service.createRequest(currentEmployee.id, {
+        leaveTypeId: paidLeave.id,
+        startDate: '2026-08-31',
+        endDate: '2026-09-02',
+      });
+
+      // 2026-08-31 (Mon), 2026-09-01 (Tue), 2026-09-02 (Wed): 3 business days.
+      expect(prisma.leaveBalance.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            availableDays: 17,
+            usedDays: 3,
+          }) as Record<string, unknown>,
+        }),
+      );
+    });
+
+    it('counts a leap-year business day on 2028-02-29', async () => {
+      const startDate = new Date('2028-02-29T00:00:00.000Z');
+      const endDate = new Date('2028-02-29T00:00:00.000Z');
+      prisma.leaveRequest.create.mockResolvedValue({
+        id: 'request-leap-year',
+        status: 'PENDING',
+        startDate,
+        endDate,
+      });
+
+      await service.createRequest(currentEmployee.id, {
+        leaveTypeId: paidLeave.id,
+        startDate: '2028-02-29',
+        endDate: '2028-02-29',
+      });
+
+      // 2028-02-29 is a Tuesday => 1 business day.
+      expect(prisma.leaveBalance.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            availableDays: 19,
+            usedDays: 1,
+          }) as Record<string, unknown>,
+        }),
+      );
+    });
+
+    it('deducts the same business days regardless of the resulting request status', async () => {
+      const startDate = new Date('2026-08-03T00:00:00.000Z');
+      const endDate = new Date('2026-08-03T00:00:00.000Z');
+
+      prisma.leaveRequest.create.mockResolvedValueOnce({
+        id: 'request-approved',
+        status: 'APPROVED',
+        startDate,
+        endDate,
+      });
+      await service.createRequest(currentEmployee.id, {
+        leaveTypeId: paidLeave.id,
+        startDate: '2026-08-03',
+        endDate: '2026-08-03',
+      });
+      expect(prisma.leaveBalance.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            availableDays: 19,
+            usedDays: 1,
+          }) as Record<string, unknown>,
+        }),
+      );
+
+      prisma.leaveRequest.create.mockResolvedValueOnce({
+        id: 'request-declined',
+        status: 'DECLINED',
+        startDate,
+        endDate,
+      });
+      await service.createRequest(currentEmployee.id, {
+        leaveTypeId: paidLeave.id,
+        startDate: '2026-08-03',
+        endDate: '2026-08-03',
+      });
+      expect(prisma.leaveBalance.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            availableDays: 19,
+            usedDays: 1,
+          }) as Record<string, unknown>,
+        }),
+      );
+    });
+
+    it('scopes the public holiday lookup to the request date range', async () => {
+      const startDate = new Date('2026-08-03T00:00:00.000Z');
+      const endDate = new Date('2026-08-07T00:00:00.000Z');
+      prisma.leaveRequest.create.mockResolvedValue({
+        id: 'request-holiday-scope',
+        status: 'PENDING',
+        startDate,
+        endDate,
+      });
+
+      await service.createRequest(currentEmployee.id, {
+        leaveTypeId: paidLeave.id,
+        startDate: '2026-08-03',
+        endDate: '2026-08-07',
+      });
+
+      expect(prisma.publicHoliday.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            date: { gte: startDate, lte: endDate },
+          }) as Record<string, unknown>,
+        }),
+      );
     });
   });
 });
