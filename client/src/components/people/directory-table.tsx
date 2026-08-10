@@ -3,6 +3,7 @@
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { DirectoryItemDto, PeopleControllerDirectoryDirection, PeopleControllerDirectorySort } from '@/api/model';
+import { Link } from '@/i18n/navigation';
 import { Avatar } from '@/components/ui/avatar';
 import { cn } from '@/shared/cn';
 
@@ -71,10 +72,10 @@ export function DirectoryTable({ items, sort, direction, onSort }: DirectoryTabl
           {items.map((item) => (
             <tr key={item.id} className="border-t border-border">
               <td className="sticky left-0 z-10 bg-surface px-3 py-2">
-                <div className="flex items-center gap-2">
+                <Link href={`/people/${item.id}`} className="flex items-center gap-2">
                   <Avatar name={item.fullName} src={item.avatarUrl} size={28} />
-                  <span className="font-medium text-ink">{item.fullName}</span>
-                </div>
+                  <span className="font-medium text-ink hover:text-link">{item.fullName}</span>
+                </Link>
               </td>
               <td className="px-3 py-2 text-ink">{item.position ?? '—'}</td>
               <td className="px-3 py-2 text-ink">{item.department ?? '—'}</td>

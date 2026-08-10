@@ -1,5 +1,5 @@
-import { Controller, Get, Query } from '@nestjs/common';
-import { ApiOkResponse, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Param, Query } from '@nestjs/common';
+import { ApiOkResponse, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { DepartmentNodeDto } from './dto/department-node.dto';
 import {
   SORT_DIRECTIONS,
@@ -9,6 +9,7 @@ import {
 import { DirectoryResultDto } from './dto/directory-result.dto';
 import { FilterOptionsDto } from './dto/filter-options.dto';
 import { OrgChartNodeDto } from './dto/org-chart-node.dto';
+import { PersonProfileDto } from './dto/person-profile.dto';
 import { TeamCardDto } from './dto/team-card.dto';
 import { TeamsQueryDto } from './dto/teams-query.dto';
 import { PeopleService } from './people.service';
@@ -90,5 +91,12 @@ export class PeopleController {
   @ApiOkResponse({ type: OrgChartNodeDto, isArray: true })
   orgChart() {
     return this.peopleService.orgChart();
+  }
+
+  @Get(':id')
+  @ApiParam({ name: 'id', type: String })
+  @ApiOkResponse({ type: PersonProfileDto })
+  profile(@Param('id') id: string) {
+    return this.peopleService.profile(id);
   }
 }

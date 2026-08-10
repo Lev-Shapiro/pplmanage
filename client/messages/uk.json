@@ -190,6 +190,15 @@
     "previousPage": "Попередня сторінка",
     "nextPage": "Наступна сторінка"
   },
+  "PersonProfile": {
+    "backToDirectory": "Назад до довідника",
+    "aboutTitle": "Про співробітника",
+    "directReportsTitle": "Підлеглі",
+    "reportsEmpty": "Немає підлеглих",
+    "fieldEmail": "Email",
+    "notFoundTitle": "Цього співробітника не існує",
+    "notFoundBackLink": "Назад до довідника"
+  },
   "Teams": {
     "searchLabel": "Пошук команд",
     "searchPlaceholder": "Пошук...",

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   EmployeeStatus,
   JobLevel,
@@ -15,6 +15,7 @@ import { DepartmentNodeDto } from './dto/department-node.dto';
 import { DirectoryResultDto } from './dto/directory-result.dto';
 import { FilterOptionsDto } from './dto/filter-options.dto';
 import { OrgChartNodeDto } from './dto/org-chart-node.dto';
+import { PersonProfileDto } from './dto/person-profile.dto';
 import { TeamCardDto } from './dto/team-card.dto';
 import { TeamsQueryDto } from './dto/teams-query.dto';
 import {
@@ -29,6 +30,7 @@ import {
   toDepartmentNodeDto,
   toDirectoryItemDto,
   toOrgChartNodeDto,
+  toPersonProfileDto,
   toTeamCardDto,
 } from './people.mapper';
 
@@ -259,6 +261,51 @@ export class PeopleService {
       page,
       perPage: PER_PAGE,
     };
+  }
+
+  async profile(id: string): Promise<PersonProfileDto> {
+    const employee = await this.prisma.employee.findUnique({
+      where: { id },
+      include: {
+        position: { select: { name: true } },
+        department: { select: { name: true } },
+        division: { select: { name: true } },
+        location: { select: { name: true } },
+        team: { select: { name: true } },
+        manager: {
+          select: {
+            id: true,
+            fullName: true,
+            avatarUrl: true,
+            position: { select: { name: true } },
+          },
+        },
+        reports: {
+          orderBy: { fullName: 'asc' },
+          select: {
+            id: true,
+            fullName: true,
+            avatarUrl: true,
+            position: { select: { name: true } },
+          },
+        },
+      },
+    });
+
+    if (!employee) {
+      throw new NotFoundException(`Employee ${id} not found`);
+    }
+
+    return toPersonProfileDto({
+      ...employee,
+      statusLabel: EMPLOYEE_STATUS_LABELS[employee.status],
+      workTypeLabel: employee.workType
+        ? WORK_TYPE_LABELS[employee.workType]
+        : null,
+      jobLevelLabel: employee.jobLevel
+        ? JOB_LEVEL_LABELS[employee.jobLevel]
+        : null,
+    });
   }
 
   async filterOptions(): Promise<FilterOptionsDto> {

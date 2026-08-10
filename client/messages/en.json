@@ -190,6 +190,15 @@
     "previousPage": "Previous page",
     "nextPage": "Next page"
   },
+  "PersonProfile": {
+    "backToDirectory": "Back to directory",
+    "aboutTitle": "About",
+    "directReportsTitle": "Direct reports",
+    "reportsEmpty": "No direct reports",
+    "fieldEmail": "Email",
+    "notFoundTitle": "This person doesn't exist",
+    "notFoundBackLink": "Back to directory"
+  },
   "Teams": {
     "searchLabel": "Search teams",
     "searchPlaceholder": "Search...",
